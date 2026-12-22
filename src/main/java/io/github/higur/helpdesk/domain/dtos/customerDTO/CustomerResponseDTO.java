@@ -17,7 +17,7 @@ public class CustomerResponseDTO {
 
     protected Set<Profile> profiles;
 
-    @JsonFormat(pattern = "MM/dd/yyyy")
+    @JsonFormat(pattern = "dd/MM/yyyy")
     protected LocalDate createdAt;
 
     public CustomerResponseDTO() {

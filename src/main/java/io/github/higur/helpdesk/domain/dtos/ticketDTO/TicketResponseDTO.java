@@ -8,9 +8,9 @@ import java.time.LocalDate;
 
 public class TicketResponseDTO {
     private Integer id;
-    @JsonFormat(pattern = "MM/dd/yyyy")
+    @JsonFormat(pattern = "dd/MM/yyyy")
     private LocalDate createdAt;
-    @JsonFormat(pattern = "MM/dd/yyyy")
+    @JsonFormat(pattern = "dd/MM/yyyy")
     private LocalDate closedAt;
     private Priority priority;
     private Status status;

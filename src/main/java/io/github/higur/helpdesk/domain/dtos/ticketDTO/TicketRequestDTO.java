@@ -9,9 +9,9 @@ import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 
 public class TicketRequestDTO {
-    @JsonFormat(pattern = "MM/dd/yyyy")
+    @JsonFormat(pattern = "dd/MM/yyyy")
     private LocalDate createdAt = LocalDate.now();
-    @JsonFormat(pattern = "MM/dd/yyyy")
+    @JsonFormat(pattern = "dd/MM/yyyy")
     private LocalDate closedAt;
     @NotNull(message = "Status is a required field")
     private Status status;
