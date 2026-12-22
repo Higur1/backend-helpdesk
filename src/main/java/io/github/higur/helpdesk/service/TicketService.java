@@ -47,8 +47,8 @@ public class TicketService {
 
     public TicketResponseDTO update(Integer id, TicketRequestDTO ticketRequestDTO) {
         Ticket ticketById = ticketRepository.findById(id).orElseThrow(() -> new ObjectNotFoundException("Ticket Not Found"));
-        Customer customerById = customerRepository.findById(ticketRequestDTO.getCustomerId()).orElseThrow(() -> new ObjectNotFoundException("Customer no found"));
-        Technician technicianById = technicianRepository.findById(ticketById.getTechnician().getId()).orElseThrow(() -> new ObjectNotFoundException("Technician not found"));
+        Customer customerById = customerRepository.findById(ticketRequestDTO.getCustomerId()).orElseThrow(() -> new ObjectNotFoundException("Customer not found"));
+        Technician technicianById = technicianRepository.findById(ticketRequestDTO.getTechnicianId()).orElseThrow(() -> new ObjectNotFoundException("Technician not found"));
         Ticket ticket = mapper.updateEntity(statusChange(ticketById, ticketRequestDTO), ticketRequestDTO, customerById, technicianById);
 
         return mapper.toDto(ticketRepository.save(ticket));
