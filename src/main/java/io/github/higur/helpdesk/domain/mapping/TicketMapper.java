@@ -43,11 +43,13 @@ public class TicketMapper {
         );
     }
 
-    public Ticket updateEntity(Ticket ticket, TicketRequestDTO ticketRequestDTO) {
+    public Ticket updateEntity(Ticket ticket, TicketRequestDTO ticketRequestDTO, Customer customer, Technician technician) {
         ticket.setStatus(ticketRequestDTO.getStatus().getCode());
         ticket.setTitle(ticketRequestDTO.getTitle());
         ticket.setObservation(ticketRequestDTO.getObservation());
         ticket.setPriority(ticketRequestDTO.getPriority().getCode());
+        ticket.setCustomer(customer);
+        ticket.setTechnician(technician);
 
         return ticket;
     }
