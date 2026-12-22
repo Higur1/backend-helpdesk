@@ -120,7 +120,6 @@ O token é assinado com HS512. Expiração e secret são configurados por variá
 - **CPF e email são únicos no sistema** — a validação ocorre tanto na criação quanto na atualização (mas só se o campo mudou, evitando falso positivo ao salvar o próprio registro sem alterar esses campos).
 - **Deleção protegida** — clientes e técnicos com tickets `OPEN` ou `PROCEEDING` não podem ser removidos.
 - **Senhas** — armazenadas com BCrypt. Na atualização, se o valor enviado for idêntico ao hash já salvo, não é re-encodado (pattern de update sem alterar senha).
-- **Formato de datas** — `Person.createdAt` usa `dd/MM/yyyy`; `Ticket.createdAt` e `closedAt` usam `MM/dd/yyyy`. Inconsistência presente no código original.
 
 ---
 

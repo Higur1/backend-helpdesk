@@ -25,7 +25,7 @@ public class CustomerRequestDTO {
 
     protected Set<Profile> profiles = new HashSet<>();
 
-    @JsonFormat(pattern = "MM/dd/yyyy")
+    @JsonFormat(pattern = "dd/MM/yyyy")
     protected LocalDate createdAt;
 
     public CustomerRequestDTO() {
