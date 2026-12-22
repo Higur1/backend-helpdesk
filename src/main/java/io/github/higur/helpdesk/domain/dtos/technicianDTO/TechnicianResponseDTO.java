@@ -13,7 +13,6 @@ public class TechnicianResponseDTO {
     protected String name;
     protected String cpf;
     protected String email;
-    protected String password;
 
     protected Set<Profile> profiles;
 
