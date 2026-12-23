@@ -67,7 +67,7 @@ public class JWTAuthenticationFilterTest {
     }
 
     @Test
-    void attemptAuthenticationWrapsInvalidCredentialsInRuntimeException() {
+    void attemptAuthenticationPropagatesInvalidCredentials() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setContent("{\"email\":\"higor@email.com\",\"password\":\"wrong-password\"}"
                 .getBytes(StandardCharsets.UTF_8));
@@ -75,12 +75,12 @@ public class JWTAuthenticationFilterTest {
         BadCredentialsException failure = new BadCredentialsException("Bad credentials");
         when(authenticationManager.authenticate(any(Authentication.class))).thenThrow(failure);
 
-        RuntimeException exception = assertThrows(
-                RuntimeException.class,
+        BadCredentialsException exception = assertThrows(
+                BadCredentialsException.class,
                 () -> filter.attemptAuthentication(request, response)
         );
 
-        assertSame(failure, exception.getCause());
+        assertSame(failure, exception);
     }
 
     @Test
