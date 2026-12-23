@@ -1,0 +1,157 @@
+package io.github.higur.helpdesk.config;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+@SpringBootTest(
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = {
+                "JWT.EXPIRATION=3600000",
+                "JWT_SECRET=test-secret-for-security-integration-tests"
+        }
+)
+@ActiveProfiles("test")
+public class SecurityConfigIntegrationTest {
+
+    @Autowired
+    private TestRestTemplate restTemplate;
+
+    @Autowired
+    private BCryptPasswordEncoder passwordEncoder;
+
+    @Test
+    void protectedEndpointWithoutTokenReturnsForbidden() {
+        ResponseEntity<String> response = restTemplate.getForEntity("/customers", String.class);
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+    }
+
+    @Test
+    void loginWithInvalidPasswordReturnsUnauthorized() {
+        ResponseEntity<String> response = login("higor@mail.com", "wrong-password");
+
+        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertNull(response.getHeaders().getFirst(HttpHeaders.AUTHORIZATION));
+    }
+
+    @Test
+    void adminLoginReturnsTokenThatAccessesProtectedEndpoint() {
+        ResponseEntity<String> loginResponse = login("higor@mail.com", "123");
+        String authorization = loginResponse.getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
+
+        assertEquals(HttpStatus.OK, loginResponse.getStatusCode());
+        assertNotNull(authorization);
+        assertTrue(authorization.startsWith("Bearer "));
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set(HttpHeaders.AUTHORIZATION, authorization);
+        ResponseEntity<String> response = restTemplate.exchange(
+                "/customers",
+                HttpMethod.GET,
+                new HttpEntity<>(headers),
+                String.class
+        );
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertTrue(response.getBody().contains("torvalds@mail.com"));
+        assertNoSessionCookie(response.getHeaders());
+    }
+
+    @Test
+    void customerTokenCannotAccessAdminAndTechnicianEndpoint() {
+        ResponseEntity<String> loginResponse = login("torvalds@mail.com", "abc");
+        String authorization = loginResponse.getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
+
+        assertEquals(HttpStatus.OK, loginResponse.getStatusCode());
+        assertNotNull(authorization);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set(HttpHeaders.AUTHORIZATION, authorization);
+        ResponseEntity<String> response = restTemplate.exchange(
+                "/customers",
+                HttpMethod.GET,
+                new HttpEntity<>(headers),
+                String.class
+        );
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+    }
+
+    @Test
+    void h2ConsoleIsPublicInTestProfile() {
+        ResponseEntity<String> response = restTemplate.getForEntity("/h2-console/", String.class);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertTrue(response.getBody().contains("H2 Console"));
+        assertNull(response.getHeaders().getFirst("X-Frame-Options"));
+    }
+
+    @Test
+    void corsPreflightAllowsConfiguredMethods() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setOrigin("http://localhost:4200");
+        headers.setAccessControlRequestMethod(HttpMethod.GET);
+
+        ResponseEntity<String> response = restTemplate.exchange(
+                "/customers",
+                HttpMethod.OPTIONS,
+                new HttpEntity<>(headers),
+                String.class
+        );
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals("*", response.getHeaders().getFirst(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN));
+        String allowedMethods = response.getHeaders().getFirst(HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS);
+        assertNotNull(allowedMethods);
+        assertTrue(allowedMethods.contains("GET"));
+        assertTrue(allowedMethods.contains("POST"));
+        assertTrue(allowedMethods.contains("PUT"));
+        assertTrue(allowedMethods.contains("DELETE"));
+    }
+
+    @Test
+    void passwordEncoderBeanUsesBCrypt() {
+        String encoded = passwordEncoder.encode("123");
+
+        assertTrue(passwordEncoder.matches("123", encoded));
+    }
+
+    private ResponseEntity<String> login(String email, String password) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        String body = "{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}";
+
+        return restTemplate.exchange(
+                "/login",
+                HttpMethod.POST,
+                new HttpEntity<>(body, headers),
+                String.class
+        );
+    }
+
+    private void assertNoSessionCookie(HttpHeaders headers) {
+        List<String> cookies = headers.get(HttpHeaders.SET_COOKIE);
+        if (cookies != null) {
+            assertTrue(cookies.stream().noneMatch(cookie -> cookie.contains("JSESSIONID")));
+        }
+    }
+}
