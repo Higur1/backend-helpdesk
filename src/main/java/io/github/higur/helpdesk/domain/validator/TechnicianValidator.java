@@ -34,7 +34,8 @@ public class TechnicianValidator {
         return technicianRepository.findById(technician.getId())
                 .map(found -> found.getTickets()
                         .stream()
-                        .anyMatch(ticket -> ticket.getStatus().equals(Status.OPEN) || ticket.getStatus().equals(Status.PROCEEDING)))
+                        .anyMatch(ticket -> ticket.getStatus().equals(Status.OPEN.getCode())
+                                || ticket.getStatus().equals(Status.PROCEEDING.getCode())))
                 .orElse(false);
     }
 }
