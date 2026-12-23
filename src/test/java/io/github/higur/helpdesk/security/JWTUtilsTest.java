@@ -40,9 +40,15 @@ public class JWTUtilsTest {
     @Test
     void validTokenReturnsFalseForTamperedToken() {
         String token = jwtUtils.generateToken("higor@email.com");
-        char lastCharacter = token.charAt(token.length() - 1);
-        char replacement = lastCharacter == 'a' ? 'b' : 'a';
-        String tamperedToken = token.substring(0, token.length() - 1) + replacement;
+        // Tamper with the first signature character. The last base64url
+        // character may carry only padding bits, so changing it does not
+        // always change the decoded signature and made this test flaky.
+        int signatureStart = token.lastIndexOf('.') + 1;
+        char firstSignatureCharacter = token.charAt(signatureStart);
+        char replacement = firstSignatureCharacter == 'a' ? 'b' : 'a';
+        String tamperedToken = token.substring(0, signatureStart)
+                + replacement
+                + token.substring(signatureStart + 1);
 
         assertFalse(jwtUtils.validToken(tamperedToken));
         assertNull(jwtUtils.getUsername(tamperedToken));
