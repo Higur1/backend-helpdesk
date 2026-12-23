@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -13,6 +14,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -35,6 +40,9 @@ public class SecurityConfigIntegrationTest {
 
     @Autowired
     private BCryptPasswordEncoder passwordEncoder;
+
+    @LocalServerPort
+    private int port;
 
     @Test
     void protectedEndpointWithoutTokenReturnsForbidden() {
@@ -106,21 +114,24 @@ public class SecurityConfigIntegrationTest {
     }
 
     @Test
-    void corsPreflightAllowsConfiguredMethods() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setOrigin("http://localhost:4200");
-        headers.setAccessControlRequestMethod(HttpMethod.GET);
+    void corsPreflightAllowsConfiguredMethods() throws Exception {
+        // TestRestTemplate drops Origin and Access-Control-Request-Method,
+        // so the preflight goes through the JDK HttpClient instead.
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create("http://localhost:" + port + "/customers"))
+                .header(HttpHeaders.ORIGIN, "http://localhost:4200")
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET")
+                .method("OPTIONS", HttpRequest.BodyPublishers.noBody())
+                .build();
 
-        ResponseEntity<String> response = restTemplate.exchange(
-                "/customers",
-                HttpMethod.OPTIONS,
-                new HttpEntity<>(headers),
-                String.class
-        );
+        HttpResponse<String> response = HttpClient.newHttpClient()
+                .send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals("*", response.getHeaders().getFirst(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN));
-        String allowedMethods = response.getHeaders().getFirst(HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS);
+        assertEquals(HttpStatus.OK.value(), response.statusCode());
+        assertEquals("*", response.headers()
+                .firstValue(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN).orElse(null));
+        String allowedMethods = response.headers()
+                .firstValue(HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS).orElse(null);
         assertNotNull(allowedMethods);
         assertTrue(allowedMethods.contains("GET"));
         assertTrue(allowedMethods.contains("POST"));
