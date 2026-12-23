@@ -28,8 +28,6 @@ import java.util.Arrays;
 @EnableGlobalMethodSecurity(prePostEnabled = true)
 public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
-    private static final String[] PUBLIC_MATCHERS = {"/h2-console/**"};
-
     @Autowired
     private Environment env;
     @Autowired
@@ -39,14 +37,21 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
     @Override
     protected void configure(HttpSecurity http) throws Exception {
-        if (Arrays.asList(env.getActiveProfiles()).contains("test")) {
+        boolean testProfile = Arrays.asList(env.getActiveProfiles()).contains("test");
+        if (testProfile) {
             http.headers().frameOptions().disable();
         }
 
         http.cors().and().csrf().disable();
         http.addFilter(new JWTAuthenticationFilter(authenticationManager(), jwtUtils));
-        http.addFilter(new JWTAuthorizationFilter(authenticationManager(), jwtUtils,customUserDetailsService));
-        http.authorizeRequests().antMatchers(PUBLIC_MATCHERS).permitAll().anyRequest().authenticated();
+        http.addFilter(new JWTAuthorizationFilter(authenticationManager(), jwtUtils, customUserDetailsService));
+        if (testProfile) {
+            // The H2 console only exists in the test profile, so it is only
+            // public there. Other profiles require authentication for it too.
+            http.authorizeRequests().antMatchers("/h2-console/**").permitAll().anyRequest().authenticated();
+        } else {
+            http.authorizeRequests().anyRequest().authenticated();
+        }
 
         http.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS);
     }
