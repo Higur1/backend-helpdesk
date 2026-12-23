@@ -270,6 +270,36 @@ public class TechnicianServiceTest {
         verify(technicianRepository).save(oldTechnician);
     }
 
+    @Test
+    void updateChangingEmailAndCpfToAvailableValuesChecksConflictsAndSaves() {
+        Technician oldTechnician = createTechnician(1);
+        TechnicianRequestDTO request = createRequest();
+        request.setCpf("99988877766");
+        request.setEmail("maria@email.com");
+        request.setPassword("encoded-password");
+        request.addProfile(Profile.TECHNICIAN);
+        Technician changedTechnician = createTechnician(1);
+        changedTechnician.setCpf(request.getCpf());
+        changedTechnician.setEmail(request.getEmail());
+        TechnicianResponseDTO expected = new TechnicianResponseDTO(oldTechnician);
+
+        when(technicianRepository.findById(1)).thenReturn(Optional.of(oldTechnician));
+        when(mapper.toEntity(request)).thenReturn(changedTechnician);
+        when(validator.cpfExists(changedTechnician)).thenReturn(false);
+        when(validator.emailExists(changedTechnician)).thenReturn(false);
+        when(technicianRepository.save(oldTechnician)).thenReturn(oldTechnician);
+        when(mapper.toDTO(oldTechnician)).thenReturn(expected);
+
+        TechnicianResponseDTO result = technicianService.update(1, request);
+
+        assertEquals(1, result.getId());
+        assertEquals(Set.of(Profile.TECHNICIAN), oldTechnician.getProfiles());
+        verify(validator).cpfExists(changedTechnician);
+        verify(validator).emailExists(changedTechnician);
+        verify(mapper).updateFromDTO(oldTechnician, request);
+        verify(technicianRepository).save(oldTechnician);
+    }
+
     private TechnicianRequestDTO createRequest() {
         TechnicianRequestDTO request = new TechnicianRequestDTO();
         request.setName("Higor");
