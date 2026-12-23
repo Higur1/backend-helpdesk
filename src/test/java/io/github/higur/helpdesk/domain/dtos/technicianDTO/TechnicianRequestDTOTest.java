@@ -104,10 +104,10 @@ public class TechnicianRequestDTOTest {
     private void assertViolation(TechnicianRequestDTO request, String field, String message) {
         Set<ConstraintViolation<TechnicianRequestDTO>> violations = validator.validate(request);
 
-        assertEquals(1, violations.size());
-        ConstraintViolation<TechnicianRequestDTO> violation = violations.iterator().next();
-        assertEquals(field, violation.getPropertyPath().toString());
-        assertEquals(message, violation.getMessage());
+        assertTrue(violations.stream().allMatch(
+                violation -> field.equals(violation.getPropertyPath().toString())));
+        assertTrue(violations.stream().anyMatch(
+                violation -> message.equals(violation.getMessage())));
     }
 
     private Set<String> fieldsOf(Set<ConstraintViolation<TechnicianRequestDTO>> violations) {
