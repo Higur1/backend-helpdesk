@@ -1,6 +1,8 @@
 # Helpdesk API
 
-REST API para gerenciamento de chamados técnicos (tickets), construída com Spring Boot. O sistema permite que clientes abram chamados, técnicos os gerenciem e administradores controlem usuários e acesso — tudo protegido por autenticação JWT stateless.
+[![CI](https://github.com/Higur1/backend-helpdesk/actions/workflows/ci.yml/badge.svg)](https://github.com/Higur1/backend-helpdesk/actions/workflows/ci.yml)
+
+REST API para gerenciamento de chamados técnicos (tickets), construída com Spring Boot. O sistema permite que clientes abram chamados, técnicos os gerenciem e administradores controlem usuários e acesso, tudo protegido por autenticação JWT stateless.
 
 ---
 
@@ -36,8 +38,8 @@ config/             ← SecurityConfig, perfis dev/test
 
 ```
 Person (abstrata, herança JOINED)
-├── Technician  — tem lista de Tickets atribuídos
-└── Customer    — tem lista de Tickets abertos
+├── Technician , tem lista de Tickets atribuídos
+└── Customer   , tem lista de Tickets abertos
 
 Ticket
 ├── → Customer   (ManyToOne)
@@ -46,7 +48,7 @@ Ticket
 └── Status:   OPEN | PROCEEDING | CLOSED
 ```
 
-`Person` usa herança `InheritanceType.JOINED`: existe uma tabela `person` com os campos comuns e tabelas separadas `technician` e `customer`. A autenticação consulta `PersonRepository` que acessa a tabela pai — ou seja, qualquer `Person` (Customer, Technician ou Admin) pode fazer login com o mesmo endpoint.
+`Person` usa herança `InheritanceType.JOINED`: existe uma tabela `person` com os campos comuns e tabelas separadas `technician` e `customer`. A autenticação consulta `PersonRepository` que acessa a tabela pai, ou seja, qualquer `Person` (Customer, Technician ou Admin) pode fazer login com o mesmo endpoint.
 
 ### Perfis de acesso
 
@@ -56,7 +58,7 @@ Ticket
 | CUSTOMER | 1 | `ROLE_CUSTOMER` |
 | TECHNICIAN | 2 | `ROLE_TECHNICIAN` |
 
-Perfis são armazenados como inteiros numa tabela `profiles` (ElementCollection). Um usuário pode acumular múltiplos perfis — o seed de dados cria técnicos com `ADMIN` + `TECHNICIAN` simultaneamente.
+Perfis são armazenados como inteiros numa tabela `profiles` (ElementCollection). Um usuário pode acumular múltiplos perfis, o seed de dados cria técnicos com `ADMIN` + `TECHNICIAN` simultaneamente.
 
 ---
 
@@ -117,9 +119,9 @@ O token é assinado com HS512. Expiração e secret são configurados por variá
 
 ## Regras de negócio relevantes
 
-- **CPF e email são únicos no sistema** — a validação ocorre tanto na criação quanto na atualização (mas só se o campo mudou, evitando falso positivo ao salvar o próprio registro sem alterar esses campos).
-- **Deleção protegida** — clientes e técnicos com tickets `OPEN` ou `PROCEEDING` não podem ser removidos.
-- **Senhas** — armazenadas com BCrypt. Na atualização, se o valor enviado for idêntico ao hash já salvo, não é re-encodado (pattern de update sem alterar senha).
+- **CPF e email são únicos no sistema**, a validação ocorre tanto na criação quanto na atualização (mas só se o campo mudou, evitando falso positivo ao salvar o próprio registro sem alterar esses campos).
+- **Deleção protegida**, clientes e técnicos com tickets `OPEN` ou `PROCEEDING` não podem ser removidos.
+- **Senhas**, armazenadas com BCrypt. Na atualização, se o valor enviado for idêntico ao hash já salvo, não é re-encodado (pattern de update sem alterar senha).
 
 ---
 
@@ -159,7 +161,7 @@ Erros de validação (`@Valid`) retornam `400` com lista detalhada de campos inv
 | `DB_DEV_USERNAME` | Usuário do banco (apenas perfil `dev`) |
 | `DB_DEV_PASSWORD` | Senha do banco (apenas perfil `dev`) |
 
-### Perfil `test` (H2 in-memory — sem configuração externa)
+### Perfil `test` (H2 in-memory, sem configuração externa)
 
 ```bash
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=test
@@ -187,9 +189,17 @@ export DB_DEV_PASSWORD=senha
 java -jar target/helpdesk-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev
 ```
 
-### Deploy no Heroku
+---
 
-O arquivo `system.properties` configura `java.runtime.version=11` para compatibilidade com o Heroku.
+## Testes
+
+A suíte tem **233 testes** em 32 arquivos, com **95% de cobertura de instruções** e **97% de cobertura de branches** medidos pelo JaCoCo. A cobertura inclui services, validators, mappers, enums, controllers, tratamento de erros, validação de DTOs, segurança e JWT, repositório com H2 e testes de integração da configuração de segurança subindo a aplicação completa.
+
+```bash
+./mvnw test
+```
+
+O relatório de cobertura é gerado em `target/site/jacoco/index.html` ao final da execução. Todo push e pull request para a `master` roda a suíte completa no GitHub Actions.
 
 ---
 
@@ -226,7 +236,7 @@ io.github.higur.helpdesk
 │   ├── Ticket.java
 │   ├── enums/                       # Profile, Status, Priority
 │   ├── dtos/                        # Request e Response DTOs por entidade
-│   ├── mapping/                     # Mappers (sem MapStruct — manual)
+│   ├── mapping/                     # Mappers (sem MapStruct, manual)
 │   └── validator/                   # Validações de unicidade (CPF, email)
 ├── repository/                      # Interfaces JpaRepository
 ├── resources/                       # Controllers REST + ExceptionHandler
