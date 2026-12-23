@@ -53,18 +53,19 @@ public class SecurityConfigIntegrationTest {
 
     @Test
     void loginWithInvalidPasswordReturnsUnauthorized() {
-        ResponseEntity<String> response = login("higor@mail.com", "wrong-password");
+        HttpResponse<String> response = login("higor@mail.com", "wrong-password");
 
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-        assertNull(response.getHeaders().getFirst(HttpHeaders.AUTHORIZATION));
+        assertEquals(HttpStatus.UNAUTHORIZED.value(), response.statusCode());
+        assertTrue(response.headers().firstValue(HttpHeaders.AUTHORIZATION).isEmpty());
     }
 
     @Test
     void adminLoginReturnsTokenThatAccessesProtectedEndpoint() {
-        ResponseEntity<String> loginResponse = login("higor@mail.com", "123");
-        String authorization = loginResponse.getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
+        HttpResponse<String> loginResponse = login("higor@mail.com", "123");
+        String authorization = loginResponse.headers()
+                .firstValue(HttpHeaders.AUTHORIZATION).orElse(null);
 
-        assertEquals(HttpStatus.OK, loginResponse.getStatusCode());
+        assertEquals(HttpStatus.OK.value(), loginResponse.statusCode());
         assertNotNull(authorization);
         assertTrue(authorization.startsWith("Bearer "));
 
@@ -85,10 +86,11 @@ public class SecurityConfigIntegrationTest {
 
     @Test
     void customerTokenCannotAccessAdminAndTechnicianEndpoint() {
-        ResponseEntity<String> loginResponse = login("torvalds@mail.com", "abc");
-        String authorization = loginResponse.getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
+        HttpResponse<String> loginResponse = login("torvalds@mail.com", "abc");
+        String authorization = loginResponse.headers()
+                .firstValue(HttpHeaders.AUTHORIZATION).orElse(null);
 
-        assertEquals(HttpStatus.OK, loginResponse.getStatusCode());
+        assertEquals(HttpStatus.OK.value(), loginResponse.statusCode());
         assertNotNull(authorization);
 
         HttpHeaders headers = new HttpHeaders();
@@ -146,17 +148,21 @@ public class SecurityConfigIntegrationTest {
         assertTrue(passwordEncoder.matches("123", encoded));
     }
 
-    private ResponseEntity<String> login(String email, String password) {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
+    private HttpResponse<String> login(String email, String password) {
+        // TestRestTemplate cannot read a 401 response to a streamed POST body,
+        // so login also goes through the JDK HttpClient.
         String body = "{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}";
-
-        return restTemplate.exchange(
-                "/login",
-                HttpMethod.POST,
-                new HttpEntity<>(body, headers),
-                String.class
-        );
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create("http://localhost:" + port + "/login"))
+                .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+        try {
+            return HttpClient.newHttpClient()
+                    .send(request, HttpResponse.BodyHandlers.ofString());
+        } catch (Exception e) {
+            throw new IllegalStateException("Login request failed", e);
+        }
     }
 
     private void assertNoSessionCookie(HttpHeaders headers) {
