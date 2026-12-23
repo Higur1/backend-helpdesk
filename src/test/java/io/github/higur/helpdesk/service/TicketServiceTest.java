@@ -1,0 +1,319 @@
+package io.github.higur.helpdesk.service;
+
+import io.github.higur.helpdesk.domain.Customer;
+import io.github.higur.helpdesk.domain.Technician;
+import io.github.higur.helpdesk.domain.Ticket;
+import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketRequestDTO;
+import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketResponseDTO;
+import io.github.higur.helpdesk.domain.enums.Priority;
+import io.github.higur.helpdesk.domain.enums.Status;
+import io.github.higur.helpdesk.domain.mapping.TicketMapper;
+import io.github.higur.helpdesk.repository.CustomerRepository;
+import io.github.higur.helpdesk.repository.TechnicianRepository;
+import io.github.higur.helpdesk.repository.TicketRepository;
+import io.github.higur.helpdesk.service.exceptions.ObjectNotFoundException;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+public class TicketServiceTest {
+
+    @InjectMocks
+    private TicketService ticketService;
+
+    @Mock
+    private TicketRepository ticketRepository;
+
+    @Mock
+    private TicketMapper mapper;
+
+    @Mock
+    private TechnicianRepository technicianRepository;
+
+    @Mock
+    private CustomerRepository customerRepository;
+
+    @Test
+    void findByIdWithExistingIdReturnsDto() {
+        Ticket ticket = createTicket(1, Status.OPEN);
+        TicketResponseDTO expected = createResponse(1, Status.OPEN);
+        when(ticketRepository.findById(1)).thenReturn(Optional.of(ticket));
+        when(mapper.toDto(ticket)).thenReturn(expected);
+
+        TicketResponseDTO result = ticketService.findById(1);
+
+        assertEquals(1, result.getId());
+        assertEquals("Ticket title", result.getTitle());
+        assertEquals(Status.OPEN, result.getStatus());
+        verify(ticketRepository).findById(1);
+        verify(mapper).toDto(ticket);
+    }
+
+    @Test
+    void findByIdWithNonExistingIdThrowsObjectNotFoundException() {
+        when(ticketRepository.findById(99)).thenReturn(Optional.empty());
+
+        ObjectNotFoundException exception = assertThrows(
+                ObjectNotFoundException.class,
+                () -> ticketService.findById(99)
+        );
+
+        assertEquals("Ticket Not Found!", exception.getMessage());
+        verifyNoInteractions(mapper);
+    }
+
+    @Test
+    void findAllReturnsDtoListConvertedByMapper() {
+        Ticket firstTicket = createTicket(1, Status.OPEN);
+        Ticket secondTicket = createTicket(2, Status.PROCEEDING);
+        TicketResponseDTO firstDto = createResponse(1, Status.OPEN);
+        TicketResponseDTO secondDto = createResponse(2, Status.PROCEEDING);
+
+        when(ticketRepository.findAll()).thenReturn(List.of(firstTicket, secondTicket));
+        when(mapper.toDto(firstTicket)).thenReturn(firstDto);
+        when(mapper.toDto(secondTicket)).thenReturn(secondDto);
+
+        List<TicketResponseDTO> result = ticketService.findAll();
+
+        assertEquals(2, result.size());
+        assertEquals(1, result.get(0).getId());
+        assertEquals(2, result.get(1).getId());
+        verify(ticketRepository).findAll();
+    }
+
+    @Test
+    void saveWithExistingCustomerAndTechnicianSavesAndReturnsDto() {
+        TicketRequestDTO request = createRequest(Status.OPEN);
+        Customer customer = createCustomer(1);
+        Technician technician = createTechnician(2);
+        Ticket ticket = createTicket(1, Status.OPEN);
+        TicketResponseDTO expected = createResponse(1, Status.OPEN);
+
+        when(customerRepository.findById(1)).thenReturn(Optional.of(customer));
+        when(technicianRepository.findById(2)).thenReturn(Optional.of(technician));
+        when(mapper.toEntity(request, customer, technician)).thenReturn(ticket);
+        when(ticketRepository.save(ticket)).thenReturn(ticket);
+        when(mapper.toDto(ticket)).thenReturn(expected);
+
+        TicketResponseDTO result = ticketService.save(request);
+
+        assertEquals(1, result.getId());
+        verify(mapper).toEntity(request, customer, technician);
+        verify(ticketRepository).save(ticket);
+    }
+
+    @Test
+    void saveWithNonExistingCustomerThrowsObjectNotFoundException() {
+        TicketRequestDTO request = createRequest(Status.OPEN);
+        when(customerRepository.findById(1)).thenReturn(Optional.empty());
+
+        ObjectNotFoundException exception = assertThrows(
+                ObjectNotFoundException.class,
+                () -> ticketService.save(request)
+        );
+
+        assertEquals("Customer Not Found", exception.getMessage());
+        verifyNoInteractions(technicianRepository);
+        verifyNoInteractions(mapper);
+        verify(ticketRepository, never()).save(any());
+    }
+
+    @Test
+    void saveWithNonExistingTechnicianThrowsObjectNotFoundException() {
+        TicketRequestDTO request = createRequest(Status.OPEN);
+        Customer customer = createCustomer(1);
+        when(customerRepository.findById(1)).thenReturn(Optional.of(customer));
+        when(technicianRepository.findById(2)).thenReturn(Optional.empty());
+
+        ObjectNotFoundException exception = assertThrows(
+                ObjectNotFoundException.class,
+                () -> ticketService.save(request)
+        );
+
+        assertEquals("Technician Not Found", exception.getMessage());
+        verifyNoInteractions(mapper);
+        verify(ticketRepository, never()).save(any());
+    }
+
+    @Test
+    void updateClosingTicketSetsClosedAtAndChangesCustomerAndTechnician() {
+        Ticket ticket = createTicket(1, Status.OPEN);
+        TicketRequestDTO request = createRequest(Status.CLOSED);
+        request.setCustomerId(3);
+        request.setTechnicianId(4);
+        Customer newCustomer = createCustomer(3);
+        Technician newTechnician = createTechnician(4);
+
+        TicketResponseDTO result = executeSuccessfulUpdate(ticket, request, newCustomer, newTechnician);
+
+        assertEquals(1, result.getId());
+        assertEquals(LocalDate.now(), ticket.getClosedAt());
+        verify(mapper).updateEntity(ticket, request, newCustomer, newTechnician);
+        verify(ticketRepository).save(ticket);
+    }
+
+    @Test
+    void updateReopeningTicketClearsClosedAt() {
+        Ticket ticket = createTicket(1, Status.CLOSED);
+        ticket.setClosedAt(LocalDate.of(2026, 12, 20));
+        TicketRequestDTO request = createRequest(Status.PROCEEDING);
+        Customer customer = createCustomer(1);
+        Technician technician = createTechnician(2);
+
+        executeSuccessfulUpdate(ticket, request, customer, technician);
+
+        assertNull(ticket.getClosedAt());
+        verify(mapper).updateEntity(ticket, request, customer, technician);
+        verify(ticketRepository).save(ticket);
+    }
+
+    @Test
+    void updateKeepingClosedStatusKeepsClosedAt() {
+        LocalDate closedAt = LocalDate.of(2026, 12, 20);
+        Ticket ticket = createTicket(1, Status.CLOSED);
+        ticket.setClosedAt(closedAt);
+        TicketRequestDTO request = createRequest(Status.CLOSED);
+        Customer customer = createCustomer(1);
+        Technician technician = createTechnician(2);
+
+        executeSuccessfulUpdate(ticket, request, customer, technician);
+
+        assertEquals(closedAt, ticket.getClosedAt());
+        verify(mapper).updateEntity(ticket, request, customer, technician);
+        verify(ticketRepository).save(ticket);
+    }
+
+    @Test
+    void updateWithNonExistingTicketThrowsObjectNotFoundException() {
+        TicketRequestDTO request = createRequest(Status.OPEN);
+        when(ticketRepository.findById(99)).thenReturn(Optional.empty());
+
+        ObjectNotFoundException exception = assertThrows(
+                ObjectNotFoundException.class,
+                () -> ticketService.update(99, request)
+        );
+
+        assertEquals("Ticket Not Found", exception.getMessage());
+        verifyNoInteractions(customerRepository);
+        verifyNoInteractions(technicianRepository);
+        verify(ticketRepository, never()).save(any());
+    }
+
+    @Test
+    void updateWithNonExistingCustomerThrowsObjectNotFoundException() {
+        Ticket ticket = createTicket(1, Status.OPEN);
+        TicketRequestDTO request = createRequest(Status.OPEN);
+        when(ticketRepository.findById(1)).thenReturn(Optional.of(ticket));
+        when(customerRepository.findById(1)).thenReturn(Optional.empty());
+
+        ObjectNotFoundException exception = assertThrows(
+                ObjectNotFoundException.class,
+                () -> ticketService.update(1, request)
+        );
+
+        assertEquals("Customer not found", exception.getMessage());
+        verifyNoInteractions(technicianRepository);
+        verifyNoInteractions(mapper);
+        verify(ticketRepository, never()).save(any());
+    }
+
+    @Test
+    void updateWithNonExistingTechnicianThrowsObjectNotFoundException() {
+        Ticket ticket = createTicket(1, Status.OPEN);
+        TicketRequestDTO request = createRequest(Status.OPEN);
+        Customer customer = createCustomer(1);
+        when(ticketRepository.findById(1)).thenReturn(Optional.of(ticket));
+        when(customerRepository.findById(1)).thenReturn(Optional.of(customer));
+        when(technicianRepository.findById(2)).thenReturn(Optional.empty());
+
+        ObjectNotFoundException exception = assertThrows(
+                ObjectNotFoundException.class,
+                () -> ticketService.update(1, request)
+        );
+
+        assertEquals("Technician not found", exception.getMessage());
+        verifyNoInteractions(mapper);
+        verify(ticketRepository, never()).save(any());
+    }
+
+    private TicketResponseDTO executeSuccessfulUpdate(
+            Ticket ticket,
+            TicketRequestDTO request,
+            Customer customer,
+            Technician technician
+    ) {
+        TicketResponseDTO expected = createResponse(ticket.getId(), request.getStatus());
+
+        when(ticketRepository.findById(ticket.getId())).thenReturn(Optional.of(ticket));
+        when(customerRepository.findById(request.getCustomerId())).thenReturn(Optional.of(customer));
+        when(technicianRepository.findById(request.getTechnicianId())).thenReturn(Optional.of(technician));
+        when(mapper.updateEntity(ticket, request, customer, technician)).thenReturn(ticket);
+        when(ticketRepository.save(ticket)).thenReturn(ticket);
+        when(mapper.toDto(ticket)).thenReturn(expected);
+
+        return ticketService.update(ticket.getId(), request);
+    }
+
+    private TicketRequestDTO createRequest(Status status) {
+        TicketRequestDTO request = new TicketRequestDTO();
+        request.setStatus(status);
+        request.setTitle("Ticket title");
+        request.setObservation("Ticket observation");
+        request.setTechnicianId(2);
+        request.setCustomerId(1);
+        request.setPriority(Priority.MEDIUM);
+        return request;
+    }
+
+    private Ticket createTicket(Integer id, Status status) {
+        return new Ticket(
+                id,
+                LocalDate.of(2026, 12, 22),
+                null,
+                status,
+                "Ticket title",
+                "Ticket observation",
+                createTechnician(2),
+                createCustomer(1),
+                Priority.MEDIUM
+        );
+    }
+
+    private TicketResponseDTO createResponse(Integer id, Status status) {
+        TicketResponseDTO response = new TicketResponseDTO();
+        response.setId(id);
+        response.setStatus(status);
+        response.setTitle("Ticket title");
+        response.setObservation("Ticket observation");
+        response.setTechnicianId(2);
+        response.setTechnicianName("Technician");
+        response.setCustomerId(1);
+        response.setCustomerName("Customer");
+        response.setPriority(Priority.MEDIUM);
+        return response;
+    }
+
+    private Customer createCustomer(Integer id) {
+        return new Customer(id, "Customer", "11122233344", "customer@email.com", "encoded-password");
+    }
+
+    private Technician createTechnician(Integer id) {
+        return new Technician(id, "Technician", "99988877766", "technician@email.com", "encoded-password");
+    }
+}
