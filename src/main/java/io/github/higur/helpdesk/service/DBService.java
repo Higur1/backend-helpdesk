@@ -9,6 +9,8 @@ import io.github.higur.helpdesk.domain.enums.Status;
 import io.github.higur.helpdesk.repository.CustomerRepository;
 import io.github.higur.helpdesk.repository.TechnicianRepository;
 import io.github.higur.helpdesk.repository.TicketRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -19,6 +21,8 @@ import java.util.Set;
 
 @Service
 public class DBService {
+
+    private static final Logger log = LoggerFactory.getLogger(DBService.class);
     @Autowired
     private TechnicianRepository technicianRepository;
 
@@ -78,7 +82,7 @@ public class DBService {
 
             ticketRepository.saveAll(tickets);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Failed to seed the database", e);
         }
     }
 }
