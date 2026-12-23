@@ -276,6 +276,36 @@ public class CustomerServiceTest {
         verify(customerRepository).save(oldCustomer);
     }
 
+    @Test
+    void updateChangingEmailAndCpfToAvailableValuesChecksConflictsAndSaves(){
+        Customer oldCustomer = createCustomer(1);
+        CustomerRequestDTO requestDTO = createCustomerRequestDTO();
+        requestDTO.setCpf("99988877766");
+        requestDTO.setEmail("maria@email.com");
+        requestDTO.setPassword("encoded-password");
+        requestDTO.addProfile(Profile.CUSTOMER);
+        Customer changedCustomer = createCustomer(1);
+        changedCustomer.setCpf(requestDTO.getCpf());
+        changedCustomer.setEmail(requestDTO.getEmail());
+        CustomerResponseDTO response = new CustomerResponseDTO(oldCustomer);
+
+        when(customerRepository.findById(1)).thenReturn(Optional.of(oldCustomer));
+        when(mapper.toEntity(requestDTO)).thenReturn(changedCustomer);
+        when(validation.cpfExists(changedCustomer)).thenReturn(false);
+        when(validation.emailExists(changedCustomer)).thenReturn(false);
+        when(customerRepository.save(oldCustomer)).thenReturn(oldCustomer);
+        when(mapper.toDTO(oldCustomer)).thenReturn(response);
+
+        CustomerResponseDTO result = customerService.update(1, requestDTO);
+
+        assertEquals(1, result.getId());
+        assertEquals(Set.of(Profile.CUSTOMER), oldCustomer.getProfiles());
+        verify(validation).cpfExists(changedCustomer);
+        verify(validation).emailExists(changedCustomer);
+        verify(mapper).updateFromDTO(oldCustomer, requestDTO);
+        verify(customerRepository).save(oldCustomer);
+    }
+
     private void assertUpdateConflict(CustomerRequestDTO request, boolean cpfExists, boolean emailExists, String expectedMessage){
         Customer oldCustomer = createCustomer(1);
         Customer changeCustomer = createCustomer(1);
