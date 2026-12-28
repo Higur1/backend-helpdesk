@@ -1,7 +1,6 @@
 package io.github.higur.helpdesk.service;
 
 import io.github.higur.helpdesk.domain.Customer;
-import io.github.higur.helpdesk.domain.Technician;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerResponseDTO;
 import io.github.higur.helpdesk.domain.enums.Profile;
@@ -60,8 +59,7 @@ public class CustomerService {
         oldCustomer.setPassword(encodePasswordIfChanged(oldCustomer, customerRequestDTO));
         validateConflictsIfChanged(oldCustomer, customerRequestDTO);
 
-        oldCustomer.getProfiles().clear();
-        oldCustomer.getProfiles().addAll(customerRequestDTO.getProfiles().stream().map(Profile::toEnum).collect(Collectors.toSet()));
+        oldCustomer.setProfiles(customerRequestDTO.getProfiles().stream().map(Profile::toEnum).collect(Collectors.toSet()));
 
         mapper.updateFromDTO(oldCustomer, customerRequestDTO);
 
@@ -72,11 +70,13 @@ public class CustomerService {
         boolean emailChanged = !oldCustomer.getEmail().equals(customerRequestDTO.getEmail());
         boolean cpfChanged = !oldCustomer.getCpf().equals(customerRequestDTO.getCpf());
 
-        if(emailChanged || cpfChanged){
-            List<String> conflicts = collectConflicts(mapper.toEntity(customerRequestDTO));
-            if(!conflicts.isEmpty()){
+        if (emailChanged || cpfChanged) {
+            Customer candidate = mapper.toEntity(customerRequestDTO);
+            candidate.setId(oldCustomer.getId());
+            List<String> conflicts = collectConflicts(candidate);
+            if (!conflicts.isEmpty()) {
                 throw new DataIntegrityViolationException(
-                        "Already exists: "+ String.join(" and ", conflicts)
+                        "Already exists: " + String.join(" and ", conflicts)
                 );
             }
         }
@@ -90,7 +90,7 @@ public class CustomerService {
 
     public void delete(Integer id) {
         Customer customer = customerRepository.findById(id).orElseThrow(() -> new ObjectNotFoundException("Object Not Found!"));
-        if (validator.haveATicketOpenOrProceeding(customer)){
+        if (validator.haveATicketOpenOrProceeding(customer)) {
             throw new DataIntegrityViolationException("Is not possible delete customer with tickets OPEN or PROCEEDING");
         }
         customerRepository.delete(customer);

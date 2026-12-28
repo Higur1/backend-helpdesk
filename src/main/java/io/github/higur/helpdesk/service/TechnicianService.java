@@ -65,9 +65,7 @@ public class TechnicianService {
         oldTechnician.setPassword(encodePasswordIfChanged(oldTechnician, technicianRequestDTO));
         validateConflictsIfChanged(oldTechnician, technicianRequestDTO);
 
-        oldTechnician.getProfiles().clear();
-        oldTechnician.getProfiles().addAll(technicianRequestDTO.getProfiles().stream().map(Profile::toEnum).collect(Collectors.toSet()));
-
+        oldTechnician.setProfiles(technicianRequestDTO.getProfiles().stream().map(Profile::toEnum).collect(Collectors.toSet()));
         mapper.updateFromDTO(oldTechnician, technicianRequestDTO);
 
         return mapper.toDTO(technicianRepository.save(oldTechnician));
@@ -99,7 +97,9 @@ public class TechnicianService {
         boolean cpfChanged = !oldTechnician.getCpf().equals(technicianRequestDTO.getCpf());
 
         if(emailChanged || cpfChanged){
-            List<String> conflicts = collectConflicts(mapper.toEntity(technicianRequestDTO));
+            Technician candidate = mapper.toEntity(technicianRequestDTO);
+            candidate.setId(oldTechnician.getId());
+            List<String> conflicts = collectConflicts(candidate);
             if(!conflicts.isEmpty()){
                 throw new DataIntegrityViolationException(
                         "Already exists: "+ String.join(" and ", conflicts)

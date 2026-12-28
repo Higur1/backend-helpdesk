@@ -351,4 +351,31 @@ public class TechnicianServiceTest {
         verify(technicianRepository, never()).save(any());
         verify(mapper, never()).updateFromDTO(any(), any());
     }
+
+    @Test
+    void updateChangingOnlyCpfChecksCandidateWithSameIdAndSavesNewProfiles() {
+        Technician oldTechnician = createTechnician(1);
+        TechnicianRequestDTO requestDTO = createRequest();
+        requestDTO.setCpf("99988877766");
+        requestDTO.setPassword("encoded-password");
+        requestDTO.addProfile(Profile.TECHNICIAN);
+        requestDTO.addProfile(Profile.ADMIN);
+        Technician candidate = createTechnician(null);
+        candidate.setCpf(requestDTO.getCpf());
+        TechnicianResponseDTO response = new TechnicianResponseDTO(oldTechnician);
+
+        when(technicianRepository.findById(1)).thenReturn(Optional.of(oldTechnician));
+        when(mapper.toEntity(requestDTO)).thenReturn(candidate);
+        when(validator.cpfExists(candidate)).thenReturn(false);
+        when(validator.emailExists(candidate)).thenReturn(false);
+        when(technicianRepository.save(oldTechnician)).thenReturn(oldTechnician);
+        when(mapper.toDTO(oldTechnician)).thenReturn(response);
+
+        TechnicianResponseDTO result = technicianService.update(1, requestDTO);
+
+        assertEquals(1, result.getId());
+        assertEquals(1, candidate.getId());
+        assertEquals(Set.of(Profile.TECHNICIAN, Profile.ADMIN), oldTechnician.getProfiles());
+        verify(technicianRepository).save(oldTechnician);
+    }
 }
