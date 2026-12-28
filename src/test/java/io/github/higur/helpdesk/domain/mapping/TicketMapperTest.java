@@ -102,6 +102,19 @@ public class TicketMapperTest {
         assertSame(newTechnician, result.getTechnician());
     }
 
+    @Test
+    void toEntityWithClosedStatusSetsClosedAtToToday(){
+        Customer customer = createCustomer(1, "Customer");
+        Technician technician = createTechnician(2, "Technician");
+        TicketRequestDTO requestDTO = createRequest();
+        requestDTO.setStatus(Status.CLOSED);
+
+        Ticket result = mapper.toEntity(requestDTO, customer, technician);
+
+        assertEquals(LocalDate.now(), result.getClosedAt());
+        assertEquals(Status.CLOSED.getCode(), result.getStatus());
+    }
+
     private TicketRequestDTO createRequest() {
         TicketRequestDTO request = new TicketRequestDTO();
         request.setCreatedAt(LocalDate.of(2026, 12, 19));

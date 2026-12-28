@@ -33,7 +33,7 @@ public class TicketMapper {
     public Ticket toEntity(TicketRequestDTO ticketRequestDTO, Customer customer, Technician technician) {
         return new Ticket(
                 LocalDate.now(),
-                null,
+                ticketRequestDTO.getStatus() == Status.CLOSED ? LocalDate.now() : null,
                 ticketRequestDTO.getStatus().getCode(),
                 ticketRequestDTO.getTitle(),
                 ticketRequestDTO.getObservation(),
