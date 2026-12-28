@@ -14,7 +14,8 @@ public class TechnicianMapper {
                 technician.getCpf(),
                 technician.getEmail(),
                 technician.getProfiles(),
-                technician.getCreatedAt()
+                technician.getCreatedAt(),
+                technician.getActive()
         );
     }
 

@@ -51,7 +51,7 @@ public class ResourceExceptionHandler {
         if (ex instanceof io.github.higur.helpdesk.service.exceptions.DataIntegrityViolationException) {
             message = ex.getMessage();
         } else {
-            message = "Cannot delete technician with associated tickets";
+            message = "Data integrity violation";
         }
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new StandardError(

@@ -76,7 +76,8 @@ public class TechnicianService {
         if (validator.haveATicketOpenOrProceeding(technician)){
             throw new DataIntegrityViolationException("Is not possible delete technician with tickets OPEN or PROCEEDING");
         }
-        technicianRepository.delete(technician);
+        technician.setActive(false);
+        technicianRepository.save(technician);
     }
 
     private List<String> collectConflicts(Technician technician) {

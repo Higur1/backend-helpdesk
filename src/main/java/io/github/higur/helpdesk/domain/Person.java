@@ -33,6 +33,8 @@ public abstract class Person {
     @JsonFormat(pattern = "dd/MM/yyyy")
     protected LocalDate createdAt = LocalDate.now();
 
+    protected Boolean active = true;
+
     public Person() {
         super();
     }
@@ -119,6 +121,14 @@ public abstract class Person {
 
     public void setCreatedAt(LocalDate createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Boolean getActive(){
+        return active;
+    }
+
+    public void setActive(Boolean active){
+        this.active = active;
     }
 
     @Override

@@ -117,7 +117,7 @@ public class ResourceExceptionHandlerTest {
         assertNotNull(response.getBody().getTimestamp());
         assertEquals(400, response.getBody().getStatus());
         assertEquals("Data Violation", response.getBody().getError());
-        assertEquals("Cannot delete technician with associated tickets", response.getBody().getMessage());
+        assertEquals("Data integrity violation", response.getBody().getMessage());
         assertEquals("/technicians/1", response.getBody().getPath());
         verify(request).getRequestURI();
     }
