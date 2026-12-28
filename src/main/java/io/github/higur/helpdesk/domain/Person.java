@@ -108,6 +108,11 @@ public abstract class Person {
         this.profiles.add(profileCode);
     }
 
+    public void setProfiles(Set<Profile> profiles){
+        this.profiles.clear();
+        profiles.forEach(profile -> this.profiles.add(profile.getCode()));
+    }
+
     public LocalDate getCreatedAt() {
         return createdAt;
     }

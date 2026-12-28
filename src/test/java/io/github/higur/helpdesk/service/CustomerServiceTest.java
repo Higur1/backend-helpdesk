@@ -20,9 +20,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.refEq;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.never;
@@ -325,6 +325,33 @@ public class CustomerServiceTest {
         assertEquals(expectedMessage, exception.getMessage());
         verify(customerRepository, never()).save(any());
         verify(mapper, never()).updateFromDTO(any(), any());
+    }
+
+    @Test
+    void updateChangingOnlyEmailChecksCandidateWithSameIdAndSavesNewProfiles(){
+        Customer oldCustomer = createCustomer(1);
+        CustomerRequestDTO requestDTO = createCustomerRequestDTO();
+        requestDTO.setEmail("higor.hungria@email.com");
+        requestDTO.setPassword("encoded-password");
+        requestDTO.addProfile(Profile.CUSTOMER);
+        requestDTO.addProfile(Profile.ADMIN);
+        Customer candidate = createCustomer(null);
+        candidate.setEmail(requestDTO.getEmail());
+        CustomerResponseDTO response = new CustomerResponseDTO(oldCustomer);
+
+        when(customerRepository.findById(1)).thenReturn(Optional.of(oldCustomer));
+        when(mapper.toEntity(requestDTO)).thenReturn(candidate);
+        when(validation.cpfExists(candidate)).thenReturn(false);
+        when(validation.emailExists(candidate)).thenReturn(false);
+        when(customerRepository.save(oldCustomer)).thenReturn(oldCustomer);
+        when(mapper.toDTO(oldCustomer)).thenReturn(response);
+
+        CustomerResponseDTO result = customerService.update(1, requestDTO);
+
+        assertEquals(1, result.getId());
+        assertEquals(1, candidate.getId());
+        assertEquals(Set.of(Profile.CUSTOMER, Profile.ADMIN), oldCustomer.getProfiles());
+        verify(customerRepository).save(oldCustomer);
     }
 
     private void assertSaveConflict(boolean cpfExists, boolean emailExists, String expectedMessage) {
