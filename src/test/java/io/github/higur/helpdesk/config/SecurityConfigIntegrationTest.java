@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "JWT.EXPIRATION=3600000",
+                "EXPIRATION_TIME=3600000",
                 "JWT_SECRET=test-secret-for-security-integration-tests"
         }
 )
