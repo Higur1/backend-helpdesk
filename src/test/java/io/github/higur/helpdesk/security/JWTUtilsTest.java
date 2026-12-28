@@ -17,8 +17,8 @@ public class JWTUtilsTest {
     @BeforeEach
     void setUp() {
         jwtUtils = new JWTUtils();
-        ReflectionTestUtils.setField(jwtUtils, "EXPIRATION", 60000L);
-        ReflectionTestUtils.setField(jwtUtils, "SECRET", "test-secret-key");
+        ReflectionTestUtils.setField(jwtUtils, "expiration", 60000L);
+        ReflectionTestUtils.setField(jwtUtils, "secret", "test-secret-key");
     }
 
     @Test
@@ -56,7 +56,7 @@ public class JWTUtilsTest {
 
     @Test
     void validTokenReturnsFalseForExpiredToken() {
-        ReflectionTestUtils.setField(jwtUtils, "EXPIRATION", -1000L);
+        ReflectionTestUtils.setField(jwtUtils, "expiration", -1000L);
         String expiredToken = jwtUtils.generateToken("higor@email.com");
 
         assertFalse(jwtUtils.validToken(expiredToken));
@@ -66,7 +66,7 @@ public class JWTUtilsTest {
     @Test
     void validTokenReturnsFalseWhenSecretDoesNotMatch() {
         String token = jwtUtils.generateToken("higor@email.com");
-        ReflectionTestUtils.setField(jwtUtils, "SECRET", "another-secret-key");
+        ReflectionTestUtils.setField(jwtUtils, "secret", "another-secret-key");
 
         assertFalse(jwtUtils.validToken(token));
         assertNull(jwtUtils.getUsername(token));
