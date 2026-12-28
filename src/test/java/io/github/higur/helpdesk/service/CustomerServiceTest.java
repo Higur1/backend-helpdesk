@@ -22,6 +22,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
@@ -125,18 +126,20 @@ public class CustomerServiceTest {
         );
 
         assertEquals("Is not possible delete customer with tickets OPEN or PROCEEDING", exception.getMessage());
-        verify(customerRepository, never()).delete(any());
+        verify(customerRepository, never()).save(any());
     }
 
     @Test
-    void deleteWithoutOpenOrProceedingTicketDeletesCustomer(){
+    void deleteWithoutOpenOrProceedingTicketDeactivateCustomer(){
         Customer customer = createCustomer(1);
         when(customerRepository.findById(1)).thenReturn(Optional.of(customer));
         when(validation.haveATicketOpenOrProceeding(customer)).thenReturn(false);
 
         customerService.delete(1);
 
-        verify(customerRepository).delete(customer);
+        assertFalse(customer.getActive());
+        verify(customerRepository).save(customer);
+        verify(customerRepository, never()).delete(any());
     }
 
     @Test
@@ -149,7 +152,7 @@ public class CustomerServiceTest {
         );
 
         assertEquals("Object Not Found!", exception.getMessage());
-        verify(customerRepository, never()).delete(any());
+        verify(customerRepository, never()).save(any());
     }
 
     @Test

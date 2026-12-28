@@ -20,8 +20,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -120,18 +119,20 @@ public class TechnicianServiceTest {
         );
 
         assertEquals("Is not possible delete technician with tickets OPEN or PROCEEDING", exception.getMessage());
-        verify(technicianRepository, never()).delete(any());
+        verify(technicianRepository, never()).save(any());
     }
 
     @Test
-    void deleteWithoutOpenOrProceedingTicketDeletesTechnician() {
+    void deleteWithoutOpenOrProceedingTicketDeactivatesTechnician() {
         Technician technician = createTechnician(1);
         when(technicianRepository.findById(1)).thenReturn(Optional.of(technician));
         when(validator.haveATicketOpenOrProceeding(technician)).thenReturn(false);
 
         technicianService.delete(1);
 
-        verify(technicianRepository).delete(technician);
+        assertFalse(technician.getActive());
+        verify(technicianRepository).save(technician);
+        verify(technicianRepository, never()).delete(any());
     }
 
     @Test
@@ -144,7 +145,7 @@ public class TechnicianServiceTest {
         );
 
         assertEquals("Object Not Found", exception.getMessage());
-        verify(technicianRepository, never()).delete(any());
+        verify(technicianRepository, never()).save(any());
     }
 
     @Test

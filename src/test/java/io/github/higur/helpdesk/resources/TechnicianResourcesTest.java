@@ -201,7 +201,8 @@ public class TechnicianResourcesTest {
                 "606.884.650-48",
                 "technician@email.com",
                 Set.of(Profile.TECHNICIAN),
-                LocalDate.of(2026, 12, 22)
+                LocalDate.of(2026, 12, 22),
+                true
         );
     }
 

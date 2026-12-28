@@ -13,6 +13,7 @@ public class CustomerResponseDTO {
     protected String name;
     protected String cpf;
     protected String email;
+    protected Boolean active;
 
     protected Set<Profile> profiles;
 
@@ -30,15 +31,17 @@ public class CustomerResponseDTO {
         this.email = obj.getEmail();
         this.profiles = obj.getProfiles();
         this.createdAt = obj.getCreatedAt();
+        this.active = obj.getActive();
     }
 
-    public CustomerResponseDTO(Integer id, String name, String cpf, String email, Set<Profile> profiles, LocalDate createdAt) {
+    public CustomerResponseDTO(Integer id, String name, String cpf, String email, Set<Profile> profiles, LocalDate createdAt, Boolean active) {
         this.id = id;
         this.name = name;
         this.cpf = cpf;
         this.email = email;
         this.profiles = profiles;
         this.createdAt = createdAt;
+        this.active = active;
     }
 
     public Integer getId() {
@@ -87,5 +90,13 @@ public class CustomerResponseDTO {
 
     public void setCreatedAt(LocalDate createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Boolean getActive(){
+        return active;
+    }
+
+    public void setActive(Boolean active){
+        this.active = active;
     }
 }

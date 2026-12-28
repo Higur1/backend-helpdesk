@@ -14,7 +14,8 @@ public class CustomerMapper {
                 customer.getCpf(),
                 customer.getEmail(),
                 customer.getProfiles(),
-                customer.getCreatedAt()
+                customer.getCreatedAt(),
+                customer.getActive()
         );
     }
 

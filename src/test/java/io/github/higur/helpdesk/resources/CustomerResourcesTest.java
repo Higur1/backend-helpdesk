@@ -201,7 +201,8 @@ public class CustomerResourcesTest {
                 "606.884.650-48",
                 "customer@email.com",
                 Set.of(Profile.CUSTOMER),
-                LocalDate.of(2026, 12, 22)
+                LocalDate.of(2026, 12, 22),
+                true
         );
     }
 
