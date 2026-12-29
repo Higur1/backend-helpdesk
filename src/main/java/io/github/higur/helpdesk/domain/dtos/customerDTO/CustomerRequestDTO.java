@@ -1,6 +1,7 @@
 package io.github.higur.helpdesk.domain.dtos.customerDTO;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import io.github.higur.helpdesk.domain.dtos.PersonIdentity;
 import io.github.higur.helpdesk.domain.enums.Profile;
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotBlank;
@@ -11,7 +12,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public class CustomerRequestDTO {
+public class CustomerRequestDTO implements PersonIdentity {
     @NotBlank(message = "name is required")
     protected String name;
     @NotBlank(message = "cpf is required")
@@ -39,6 +40,7 @@ public class CustomerRequestDTO {
         this.name = name;
     }
 
+    @Override
     public String getCpf() {
         return cpf;
     }
@@ -47,6 +49,7 @@ public class CustomerRequestDTO {
         this.cpf = cpf;
     }
 
+    @Override
     public String getEmail() {
         return email;
     }
