@@ -15,6 +15,10 @@ public class Customer extends Person {
     @OneToMany(mappedBy = "customer")
     private List<Ticket> tickets = new ArrayList<>();
 
+    private String department;
+    private String phone;
+    private String workplace;
+
     public Customer() {
         super();
         addProfile(Profile.CUSTOMER);
@@ -36,6 +40,30 @@ public class Customer extends Person {
             addProfile(Profile.CUSTOMER);
         }
         profiles.forEach(this::addProfile);
+    }
+
+    public String getDepartment() {
+        return department;
+    }
+
+    public void setDepartment(String department) {
+        this.department = department;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public String getWorkplace() {
+        return workplace;
+    }
+
+    public void setWorkplace(String workplace) {
+        this.workplace = workplace;
     }
 
     public List<Ticket> getTickets() {

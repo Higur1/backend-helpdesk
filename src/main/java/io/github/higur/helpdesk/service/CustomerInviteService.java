@@ -71,6 +71,9 @@ public class CustomerInviteService {
         }
         Customer customer = new Customer(dto.getName(), dto.getCpf(), invite.getEmail(),
                 passwordEncoder.encode(dto.getPassword()));
+        customer.setDepartment(dto.getDepartment());
+        customer.setPhone(dto.getPhone());
+        customer.setWorkplace(dto.getWorkplace());
         customerRepository.save(customer);
         invite.setUsedAt(LocalDateTime.now());
         inviteRepository.save(invite);

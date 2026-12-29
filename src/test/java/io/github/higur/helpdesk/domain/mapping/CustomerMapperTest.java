@@ -71,6 +71,9 @@ public class CustomerMapperTest {
         mapper.updateFromDTO(customer, update);
 
         assertEquals("Updated Customer", customer.getName());
+        assertEquals("Finance", customer.getDepartment());
+        assertEquals("11999998888", customer.getPhone());
+        assertEquals("Building A, 2nd floor", customer.getWorkplace());
         assertEquals("11122233344", customer.getCpf());
         assertEquals("customer@email.com", customer.getEmail());
         assertEquals(1, customer.getId());
@@ -105,6 +108,9 @@ public class CustomerMapperTest {
     private CustomerUpdateDTO createUpdate() {
         CustomerUpdateDTO update = new CustomerUpdateDTO();
         update.setName("Updated Customer");
+        update.setDepartment("Finance");
+        update.setPhone("11999998888");
+        update.setWorkplace("Building A, 2nd floor");
         return update;
     }
 }

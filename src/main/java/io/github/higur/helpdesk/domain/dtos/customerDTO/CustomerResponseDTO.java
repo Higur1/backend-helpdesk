@@ -14,6 +14,9 @@ public class CustomerResponseDTO {
     protected String cpf;
     protected String email;
     protected Boolean active;
+    protected String department;
+    protected String phone;
+    protected String workplace;
 
     protected Set<Profile> profiles;
 
@@ -32,6 +35,9 @@ public class CustomerResponseDTO {
         this.profiles = obj.getProfiles();
         this.createdAt = obj.getCreatedAt();
         this.active = obj.getActive();
+        this.department = obj.getDepartment();
+        this.phone = obj.getPhone();
+        this.workplace = obj.getWorkplace();
     }
 
     public CustomerResponseDTO(Integer id, String name, String cpf, String email, Set<Profile> profiles, LocalDate createdAt, Boolean active) {
@@ -98,5 +104,29 @@ public class CustomerResponseDTO {
 
     public void setActive(Boolean active){
         this.active = active;
+    }
+
+    public String getDepartment() {
+        return department;
+    }
+
+    public void setDepartment(String department) {
+        this.department = department;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public String getWorkplace() {
+        return workplace;
+    }
+
+    public void setWorkplace(String workplace) {
+        this.workplace = workplace;
     }
 }
