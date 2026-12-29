@@ -55,12 +55,12 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             // The H2 console only exists in the test profile, so it is only
             // public there. Other profiles require authentication for it too.
             http.authorizeRequests()
-                    .antMatchers(HttpMethod.POST, "/auth/forgot-password", "/auth/reset-password").permitAll()
+                    .antMatchers(HttpMethod.POST, "/auth/forgot-password", "/auth/reset-password", "/auth/accept-invite").permitAll()
                     .antMatchers("/h2-console/**").permitAll()
                     .anyRequest().authenticated();
         } else {
             http.authorizeRequests()
-                    .antMatchers(HttpMethod.POST, "/auth/forgot-password", "/auth/reset-password").permitAll()
+                    .antMatchers(HttpMethod.POST, "/auth/forgot-password", "/auth/reset-password", "/auth/accept-invite").permitAll()
                     .anyRequest().authenticated();
         }
 
