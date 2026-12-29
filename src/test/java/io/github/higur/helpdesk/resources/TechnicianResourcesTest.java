@@ -74,7 +74,7 @@ public class TechnicianResourcesTest {
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Technician"))
-                .andExpect(jsonPath("$.cpf").value("606.884.650-48"))
+                .andExpect(jsonPath("$.cpf").value("***.***.***-48"))
                 .andExpect(jsonPath("$.email").value("technician@email.com"))
                 .andExpect(jsonPath("$.profiles[0]").value("TECHNICIAN"))
                 .andExpect(jsonPath("$.createdAt").value("22/12/2026"));
