@@ -151,7 +151,7 @@ public class TechnicianResourcesTest {
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.error").value("Conflict fields"))
                 .andExpect(jsonPath("$.message").value("Validation error"))
-                .andExpect(jsonPath("$.errors.length()").value(4));
+                .andExpect(jsonPath("$.errors.length()").value(6));
 
         verify(technicianService, never()).save(any());
     }
@@ -182,7 +182,7 @@ public class TechnicianResourcesTest {
                         .content(invalidUpdateJson()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.errors.length()").value(1));
+                .andExpect(jsonPath("$.errors.length()").value(3));
 
         verify(technicianService, never()).update(any(), any());
     }
@@ -228,7 +228,9 @@ public class TechnicianResourcesTest {
                 + "\"name\":\"Technician\","
                 + "\"cpf\":\"606.884.650-48\","
                 + "\"email\":\"technician@email.com\","
-                + "\"password\":\"raw-password\""
+                + "\"password\":\"raw-password\","
+                + "\"specialty\":\"Networks\","
+                + "\"phone\":\"11999998888\""
                 + "}";
     }
 
@@ -244,8 +246,8 @@ public class TechnicianResourcesTest {
     private String validUpdateJson() {
         return "{"
                 + "\"name\":\"Technician\","
-                + "\"cpf\":\"606.884.650-48\","
-                + "\"email\":\"technician@email.com\""
+                + "\"specialty\":\"Networks\","
+                + "\"phone\":\"11999998888\""
                 + "}";
     }
 

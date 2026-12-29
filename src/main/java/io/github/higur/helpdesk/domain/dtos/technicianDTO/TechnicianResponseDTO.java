@@ -14,6 +14,8 @@ public class TechnicianResponseDTO {
     protected String cpf;
     protected String email;
     protected Boolean active;
+    protected String specialty;
+    protected String phone;
 
     protected Set<Profile> profiles;
 
@@ -32,6 +34,8 @@ public class TechnicianResponseDTO {
         this.profiles = obj.getProfiles();
         this.createdAt = obj.getCreatedAt();
         this.active = obj.getActive();
+        this.specialty = obj.getSpecialty();
+        this.phone = obj.getPhone();
     }
 
     public TechnicianResponseDTO(Integer id, String name, String cpf, String email, Set<Profile> profiles, LocalDate createdAt, Boolean active) {
@@ -98,5 +102,21 @@ public class TechnicianResponseDTO {
 
     public void setActive(Boolean active){
         this.active = active;
+    }
+
+    public String getSpecialty() {
+        return specialty;
+    }
+
+    public void setSpecialty(String specialty) {
+        this.specialty = specialty;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
     }
 }
