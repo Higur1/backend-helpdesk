@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
 
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerResponseDTO;
@@ -60,6 +61,7 @@ public class CustomerResourcesTest {
     void setUp() {
         mockMvc = MockMvcBuilders.standaloneSetup(customerResources)
                 .setControllerAdvice(new ResourceExceptionHandler())
+                .setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver())
                 .build();
     }
 
