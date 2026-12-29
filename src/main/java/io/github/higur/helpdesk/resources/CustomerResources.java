@@ -68,13 +68,13 @@ public class CustomerResources {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}/cpf")
     public ResponseEntity<Void> correctCpf(@PathVariable Integer id, @Valid @RequestBody CorrectCpfDTO dto) {
         customerService.correctCpf(id, dto.getCpf());
         return ResponseEntity.noContent().build();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}/reactivate")
     public ResponseEntity<Void> reactivate(@PathVariable Integer id) {
         customerService.reactivate(id);
