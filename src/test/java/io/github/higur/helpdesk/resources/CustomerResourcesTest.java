@@ -151,7 +151,7 @@ public class CustomerResourcesTest {
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.error").value("Conflict fields"))
                 .andExpect(jsonPath("$.message").value("Validation error"))
-                .andExpect(jsonPath("$.errors.length()").value(4));
+                .andExpect(jsonPath("$.errors.length()").value(7));
 
         verify(customerService, never()).save(any());
     }
@@ -182,7 +182,7 @@ public class CustomerResourcesTest {
                         .content(invalidUpdateJson()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.errors.length()").value(1));
+                .andExpect(jsonPath("$.errors.length()").value(4));
 
         verify(customerService, never()).update(any(), any());
     }
@@ -228,7 +228,10 @@ public class CustomerResourcesTest {
                 + "\"name\":\"Customer\","
                 + "\"cpf\":\"606.884.650-48\","
                 + "\"email\":\"customer@email.com\","
-                + "\"password\":\"raw-password\""
+                + "\"password\":\"raw-password\","
+                + "\"department\":\"Finance\","
+                + "\"phone\":\"11999998888\","
+                + "\"workplace\":\"Building A\""
                 + "}";
     }
 
@@ -245,7 +248,10 @@ public class CustomerResourcesTest {
         return "{"
                 + "\"name\":\"Customer\","
                 + "\"cpf\":\"606.884.650-48\","
-                + "\"email\":\"customer@email.com\""
+                + "\"email\":\"customer@email.com\","
+                + "\"department\":\"Finance\","
+                + "\"phone\":\"11999998888\","
+                + "\"workplace\":\"Building A\""
                 + "}";
     }
 

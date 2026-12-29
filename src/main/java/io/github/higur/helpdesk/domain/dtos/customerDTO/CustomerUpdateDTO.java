@@ -10,12 +10,15 @@ public class CustomerUpdateDTO implements PersonIdentity {
     @NotBlank(message = "name is required")
     protected String name;
 
+    @NotBlank(message = "department is required")
     @Size(max = 100, message = "department must have at most 100 characters")
     protected String department;
 
+    @NotBlank(message = "phone is required")
     @Size(max = 30, message = "phone must have at most 30 characters")
     protected String phone;
 
+    @NotBlank(message = "workplace is required")
     @Size(max = 100, message = "workplace must have at most 100 characters")
     protected String workplace;
 
