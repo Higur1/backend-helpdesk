@@ -42,15 +42,15 @@ public abstract class Person {
     public Person(Integer id, String name, String cpf, String email, String password) {
         this.id = id;
         this.name = name;
-        this.cpf = cpf;
-        this.email = email;
+        this.cpf = IdentityNormalizer.cpf(cpf);
+        this.email = IdentityNormalizer.email(email);
         this.password = password;
     }
 
     public Person(String name, String cpf, String email, String password) {
         this.name = name;
-        this.cpf = cpf;
-        this.email = email;
+        this.cpf = IdentityNormalizer.cpf(cpf);
+        this.email = IdentityNormalizer.email(email);
         this.password = password;
     }
 
@@ -75,7 +75,7 @@ public abstract class Person {
     }
 
     public void setCpf(String cpf) {
-        this.cpf = cpf;
+        this.cpf = IdentityNormalizer.cpf(cpf);
     }
 
     public String getEmail() {
@@ -83,7 +83,7 @@ public abstract class Person {
     }
 
     public void setEmail(String email) {
-        this.email = email;
+        this.email = IdentityNormalizer.email(email);
     }
 
     public String getPassword() {

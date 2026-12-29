@@ -1,5 +1,7 @@
 package io.github.higur.helpdesk.service;
 
+import io.github.higur.helpdesk.domain.IdentityNormalizer;
+
 import io.github.higur.helpdesk.domain.Customer;
 import io.github.higur.helpdesk.domain.CustomerInvite;
 import io.github.higur.helpdesk.domain.dtos.authDTO.AcceptInviteDTO;
@@ -44,7 +46,7 @@ public class CustomerInviteService {
 
     @Transactional
     public void invite(String email) {
-        if (personRepository.findByEmail(email).isPresent()) {
+        if (personRepository.findByEmail(IdentityNormalizer.email(email)).isPresent()) {
             throw new DataIntegrityViolationException("Email already registered");
         }
         invalidateOpenInvites(email);
@@ -65,10 +67,10 @@ public class CustomerInviteService {
         if (invite.getUsedAt() != null || invite.getExpiresAt().isBefore(LocalDateTime.now())) {
             throw new DataIntegrityViolationException("Invalid or expired invite");
         }
-        if (personRepository.findByEmail(invite.getEmail()).isPresent()) {
+        if (personRepository.findByEmail(IdentityNormalizer.email(invite.getEmail())).isPresent()) {
             throw new DataIntegrityViolationException("Email already registered");
         }
-        if (personRepository.findByCpf(dto.getCpf()).isPresent()) {
+        if (personRepository.findByCpf(IdentityNormalizer.cpf(dto.getCpf())).isPresent()) {
             throw new DataIntegrityViolationException("CPF already registered");
         }
         Customer customer = new Customer(dto.getName(), dto.getCpf(), invite.getEmail(),

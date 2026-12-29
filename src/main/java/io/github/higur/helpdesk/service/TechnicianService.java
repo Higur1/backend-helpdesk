@@ -1,5 +1,7 @@
 package io.github.higur.helpdesk.service;
 
+import io.github.higur.helpdesk.domain.IdentityNormalizer;
+
 import io.github.higur.helpdesk.domain.Technician;
 import io.github.higur.helpdesk.domain.dtos.PersonIdentity;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianRequestDTO;
@@ -91,7 +93,7 @@ public class TechnicianService {
         Technician technician = technicianRepository.findById(id)
                 .orElseThrow(() -> new ObjectNotFoundException("Object Not Found!"));
         if (!technician.getCpf().equals(cpf)
-                && technicianRepository.findByCpf(cpf).isPresent()) {
+                && technicianRepository.findByCpf(IdentityNormalizer.cpf(cpf)).isPresent()) {
             throw new DataIntegrityViolationException("Already exists: CPF");
         }
         technician.setCpf(cpf);

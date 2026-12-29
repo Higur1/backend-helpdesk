@@ -1,5 +1,7 @@
 package io.github.higur.helpdesk.domain.validator;
 
+import io.github.higur.helpdesk.domain.IdentityNormalizer;
+
 import io.github.higur.helpdesk.domain.Technician;
 import io.github.higur.helpdesk.domain.dtos.PersonIdentity;
 import io.github.higur.helpdesk.domain.enums.Status;
@@ -19,14 +21,14 @@ public class TechnicianValidator {
 
     public boolean cpfExists(PersonIdentity personIdentity, Integer id) {
         return personRepository
-                .findByCpf(personIdentity.getCpf())
+                .findByCpf(IdentityNormalizer.cpf(personIdentity.getCpf()))
                 .filter(found -> id == null || !id.equals(found.getId()))
                 .isPresent();
     }
 
     public boolean emailExists(PersonIdentity personIdentity, Integer id) {
         return personRepository
-                .findByEmail(personIdentity.getEmail())
+                .findByEmail(IdentityNormalizer.email(personIdentity.getEmail()))
                 .filter(found -> id == null || !id.equals(found.getId()))
                 .isPresent();
     }

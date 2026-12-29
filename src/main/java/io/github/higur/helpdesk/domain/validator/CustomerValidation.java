@@ -1,5 +1,7 @@
 package io.github.higur.helpdesk.domain.validator;
 
+import io.github.higur.helpdesk.domain.IdentityNormalizer;
+
 import io.github.higur.helpdesk.domain.Customer;
 import io.github.higur.helpdesk.domain.dtos.PersonIdentity;
 import io.github.higur.helpdesk.domain.enums.Status;
@@ -19,7 +21,7 @@ public class CustomerValidation {
 
     public boolean cpfExists(PersonIdentity personIdentity, Integer id) {
         return personRepository
-                .findByCpf(personIdentity.getCpf())
+                .findByCpf(IdentityNormalizer.cpf(personIdentity.getCpf()))
                 .filter(found -> id == null || !id.equals(found.getId()))
                 .isPresent();
     }

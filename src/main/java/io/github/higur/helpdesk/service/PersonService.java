@@ -1,5 +1,7 @@
 package io.github.higur.helpdesk.service;
 
+import io.github.higur.helpdesk.domain.IdentityNormalizer;
+
 import io.github.higur.helpdesk.domain.Person;
 import io.github.higur.helpdesk.repository.PersonRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +14,6 @@ public class PersonService {
     private PersonRepository personRepository;
 
     public Person findByEmail(String email) {
-        return personRepository.findByEmail(email).get();
+        return personRepository.findByEmail(IdentityNormalizer.email(email)).get();
     }
 }
