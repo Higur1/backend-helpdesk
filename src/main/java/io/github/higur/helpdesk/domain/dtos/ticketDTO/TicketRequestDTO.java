@@ -5,6 +5,7 @@ import io.github.higur.helpdesk.domain.enums.Category;
 import io.github.higur.helpdesk.domain.enums.Priority;
 import io.github.higur.helpdesk.domain.enums.Status;
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Size;
 import javax.validation.constraints.NotNull;
 
 import java.time.LocalDate;
@@ -17,7 +18,9 @@ public class TicketRequestDTO {
     @NotNull(message = "Status is a required field")
     private Status status;
     @NotBlank(message = "Title is a required field")
+    @Size(max = 255, message = "title must have at most 255 characters")
     private String title;
+    @Size(max = 1000, message = "observation must have at most 1000 characters")
     private String observation;
     @NotNull(message = "Technician id is a required field")
     private Integer technicianId;

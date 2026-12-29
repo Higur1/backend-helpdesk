@@ -151,7 +151,7 @@ public class CustomerResourcesTest {
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.error").value("Conflict fields"))
                 .andExpect(jsonPath("$.message").value("Validation error"))
-                .andExpect(jsonPath("$.errors.length()").value(7));
+                .andExpect(jsonPath("$.errors.length()").value(8));
 
         verify(customerService, never()).save(any());
     }
