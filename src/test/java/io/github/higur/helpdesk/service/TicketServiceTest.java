@@ -6,13 +6,17 @@ import io.github.higur.helpdesk.domain.Ticket;
 import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketResponseDTO;
 import io.github.higur.helpdesk.domain.enums.Priority;
+import io.github.higur.helpdesk.domain.Person;
+import io.github.higur.helpdesk.domain.enums.Profile;
 import io.github.higur.helpdesk.domain.enums.Status;
 import io.github.higur.helpdesk.domain.mapping.TicketMapper;
 import io.github.higur.helpdesk.repository.CustomerRepository;
 import io.github.higur.helpdesk.repository.TechnicianRepository;
 import io.github.higur.helpdesk.repository.TicketRepository;
 import io.github.higur.helpdesk.service.exceptions.DataIntegrityViolationException;
+import io.github.higur.helpdesk.security.service.AuthenticatedPersonService;
 import io.github.higur.helpdesk.service.exceptions.ObjectNotFoundException;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -30,6 +34,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -49,6 +54,16 @@ public class TicketServiceTest {
 
     @Mock
     private CustomerRepository customerRepository;
+
+    @Mock
+    private AuthenticatedPersonService authenticatedPersonService;
+
+    @BeforeEach
+    void setUp() {
+        Technician admin = new Technician(99, "Admin", "11122233344", "admin@email.com", "encoded-password");
+        admin.addProfile(Profile.ADMIN);
+        lenient().when(authenticatedPersonService.current()).thenReturn(admin);
+    }
 
     @Test
     void findByIdWithExistingIdReturnsDto() {
@@ -328,6 +343,60 @@ public class TicketServiceTest {
         when(mapper.toDto(ticket)).thenReturn(expected);
 
         return ticketService.update(ticket.getId(), request);
+    }
+
+    @Test
+    void findAllAsCustomerReturnsOnlyOwnTickets() {
+        Customer customer = createCustomer(1);
+        Ticket ticket = createTicket(1, Status.OPEN);
+        TicketResponseDTO expected = createResponse(1, Status.OPEN);
+        when(authenticatedPersonService.current()).thenReturn(customer);
+        when(ticketRepository.findByCustomerId(1)).thenReturn(List.of(ticket));
+        when(mapper.toDto(ticket)).thenReturn(expected);
+
+        List<TicketResponseDTO> result = ticketService.findAll();
+
+        assertEquals(1, result.size());
+        verify(ticketRepository).findByCustomerId(1);
+        verify(ticketRepository, never()).findAll();
+    }
+
+    @Test
+    void findByIdAsCustomerHidesTicketFromAnotherCustomer() {
+        Customer customer = createCustomer(7);
+        Ticket ticket = createTicket(1, Status.OPEN);
+        when(authenticatedPersonService.current()).thenReturn(customer);
+        when(ticketRepository.findById(1)).thenReturn(Optional.of(ticket));
+
+        ObjectNotFoundException exception = assertThrows(
+                ObjectNotFoundException.class,
+                () -> ticketService.findById(1)
+        );
+
+        assertEquals("Ticket Not Found!", exception.getMessage());
+        verifyNoInteractions(mapper);
+    }
+
+    @Test
+    void saveAsCustomerIgnoresCustomerIdFromBody() {
+        Customer customer = createCustomer(1);
+        Technician technician = createTechnician(2);
+        TicketRequestDTO request = createRequest(Status.OPEN);
+        request.setCustomerId(999);
+        Ticket ticket = createTicket(1, Status.OPEN);
+        TicketResponseDTO expected = createResponse(1, Status.OPEN);
+        when(authenticatedPersonService.current()).thenReturn(customer);
+        when(customerRepository.findById(1)).thenReturn(Optional.of(customer));
+        when(technicianRepository.findById(2)).thenReturn(Optional.of(technician));
+        when(mapper.toEntity(request, customer, technician)).thenReturn(ticket);
+        when(ticketRepository.save(ticket)).thenReturn(ticket);
+        when(mapper.toDto(ticket)).thenReturn(expected);
+
+        TicketResponseDTO result = ticketService.save(request);
+
+        assertEquals(1, result.getCustomerId());
+        verify(customerRepository).findById(1);
+        verify(customerRepository, never()).findById(999);
     }
 
     private TicketRequestDTO createRequest(Status status) {
