@@ -1,12 +1,19 @@
 package io.github.higur.helpdesk.resources;
 
 import io.github.higur.helpdesk.domain.dtos.authDTO.AuthenticatedPersonDTO;
+import io.github.higur.helpdesk.domain.dtos.authDTO.ForgotPasswordDTO;
+import io.github.higur.helpdesk.domain.dtos.authDTO.ResetPasswordDTO;
+import io.github.higur.helpdesk.service.PasswordResetService;
 import io.github.higur.helpdesk.security.service.AuthenticatedPersonService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import javax.validation.Valid;
 
 @RestController
 @RequestMapping(value = "/auth")
@@ -14,6 +21,21 @@ public class AuthResources {
 
     @Autowired
     private AuthenticatedPersonService authenticatedPersonService;
+
+    @Autowired
+    private PasswordResetService passwordResetService;
+
+    @PostMapping(value = "/forgot-password")
+    public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordDTO dto) {
+        passwordResetService.requestReset(dto.getEmail());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping(value = "/reset-password")
+    public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordDTO dto) {
+        passwordResetService.resetPassword(dto.getToken(), dto.getPassword());
+        return ResponseEntity.noContent().build();
+    }
 
     @GetMapping(value = "/me")
     public ResponseEntity<AuthenticatedPersonDTO> me() {

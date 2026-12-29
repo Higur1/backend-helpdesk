@@ -14,6 +14,7 @@ import org.springframework.security.config.annotation.authentication.builders.Au
 import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -53,9 +54,14 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         if (testProfile) {
             // The H2 console only exists in the test profile, so it is only
             // public there. Other profiles require authentication for it too.
-            http.authorizeRequests().antMatchers("/h2-console/**").permitAll().anyRequest().authenticated();
+            http.authorizeRequests()
+                    .antMatchers(HttpMethod.POST, "/auth/forgot-password", "/auth/reset-password").permitAll()
+                    .antMatchers("/h2-console/**").permitAll()
+                    .anyRequest().authenticated();
         } else {
-            http.authorizeRequests().anyRequest().authenticated();
+            http.authorizeRequests()
+                    .antMatchers(HttpMethod.POST, "/auth/forgot-password", "/auth/reset-password").permitAll()
+                    .anyRequest().authenticated();
         }
 
         http.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS);
