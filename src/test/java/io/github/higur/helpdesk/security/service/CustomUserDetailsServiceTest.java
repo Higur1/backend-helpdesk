@@ -48,7 +48,8 @@ public class CustomUserDetailsServiceTest {
                 1,
                 "higor@email.com",
                 "encoded-password",
-                Set.of(Profile.CUSTOMER)
+                Set.of(Profile.CUSTOMER),
+                true
         );
 
         when(personRepository.findByEmail("higor@email.com")).thenReturn(Optional.of(customer));

@@ -9,18 +9,14 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CustomUserDetailsTest {
 
     @Test
     void exposesIdUsernamePasswordAndAuthoritiesFromProfiles() {
-        CustomUserDetails userDetails = new CustomUserDetails(
-                1,
-                "higor@email.com",
-                "encoded-password",
-                Set.of(Profile.ADMIN, Profile.TECHNICIAN)
-        );
+        CustomUserDetails userDetails = userDetails(Set.of(Profile.ADMIN, Profile.TECHNICIAN), true);
 
         Set<String> authorities = userDetails.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
@@ -34,28 +30,37 @@ public class CustomUserDetailsTest {
 
     @Test
     void accountFlagsAreAlwaysTrue() {
-        CustomUserDetails userDetails = new CustomUserDetails(
-                2,
-                "customer@email.com",
-                "encoded-password",
-                Set.of(Profile.CUSTOMER)
-        );
+        CustomUserDetails userDetails = userDetails(Set.of(Profile.CUSTOMER), true);
 
         assertTrue(userDetails.isAccountNonExpired());
         assertTrue(userDetails.isAccountNonLocked());
         assertTrue(userDetails.isCredentialsNonExpired());
-        assertTrue(userDetails.isEnabled());
     }
 
     @Test
     void emptyProfilesProduceEmptyAuthorities() {
-        CustomUserDetails userDetails = new CustomUserDetails(
-                3,
-                "without-profile@email.com",
-                "encoded-password",
-                Collections.emptySet()
-        );
+        CustomUserDetails userDetails = userDetails(Collections.emptySet(), true);
 
         assertTrue(userDetails.getAuthorities().isEmpty());
+    }
+
+    @Test
+    void enabledWhenPersonIsActive() {
+        assertTrue(userDetails(Set.of(Profile.CUSTOMER), true).isEnabled());
+    }
+
+    @Test
+    void disabledWhenPersonIsDeactivated() {
+        assertFalse(userDetails(Set.of(Profile.CUSTOMER), false).isEnabled());
+    }
+
+    private CustomUserDetails userDetails(Set<Profile> profiles, boolean active) {
+        return new CustomUserDetails(
+                1,
+                "higor@email.com",
+                "encoded-password",
+                profiles,
+                active
+        );
     }
 }

@@ -11,7 +11,8 @@ public class PersonMapper {
                 person.getId(),
                 person.getEmail(),
                 person.getPassword(),
-                person.getProfiles()
+                person.getProfiles(),
+                person.getActive()
         );
     }
 }

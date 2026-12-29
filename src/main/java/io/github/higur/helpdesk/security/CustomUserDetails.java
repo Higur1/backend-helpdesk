@@ -15,12 +15,14 @@ public class CustomUserDetails implements UserDetails {
     private String email;
     private String password;
     private Collection<? extends GrantedAuthority> authorities;
+    private boolean active;
 
-    public CustomUserDetails(Integer id, String email, String password, Set<Profile> profilesSet) {
+    public CustomUserDetails(Integer id, String email, String password, Set<Profile> profilesSet, boolean active) {
         this.id = id;
         this.email = email;
         this.password = password;
         this.authorities = profilesSet.stream().map(profile -> new SimpleGrantedAuthority(profile.getDescription())).collect(Collectors.toSet());
+        this.active = active;
     }
 
     public Integer getId() {
@@ -59,6 +61,6 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return active;
     }
 }

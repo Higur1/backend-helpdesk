@@ -106,7 +106,8 @@ public class JWTAuthenticationFilterTest {
                 1,
                 "higor@email.com",
                 "encoded-password",
-                Collections.singleton(Profile.TECHNICIAN)
+                Collections.singleton(Profile.TECHNICIAN),
+                true
         );
         Authentication authentication = new UsernamePasswordAuthenticationToken(
                 principal,
