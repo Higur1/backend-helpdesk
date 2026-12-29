@@ -89,7 +89,7 @@ public class TechnicianRequestDTOTest {
     void emptyTechnicianReportsAllRequiredFields() {
         Set<ConstraintViolation<TechnicianRequestDTO>> violations = validator.validate(new TechnicianRequestDTO());
 
-        assertEquals(Set.of("name", "cpf", "email", "password"), fieldsOf(violations));
+        assertEquals(Set.of("name", "cpf", "email", "password", "specialty", "phone"), fieldsOf(violations));
     }
 
     private TechnicianRequestDTO createValidRequest() {
@@ -98,6 +98,8 @@ public class TechnicianRequestDTOTest {
         request.setCpf("606.884.650-48");
         request.setEmail("technician@email.com");
         request.setPassword("raw-password");
+        request.setSpecialty("Networks");
+        request.setPhone("11999998888");
         return request;
     }
 

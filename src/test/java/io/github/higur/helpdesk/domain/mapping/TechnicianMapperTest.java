@@ -73,6 +73,8 @@ public class TechnicianMapperTest {
         mapper.updateFromDTO(technician, update);
 
         assertEquals("Updated Technician", technician.getName());
+        assertEquals("Networks", technician.getSpecialty());
+        assertEquals("11999998888", technician.getPhone());
         assertEquals("99988877766", technician.getCpf());
         assertEquals("technician@email.com", technician.getEmail());
         assertEquals(2, technician.getId());
@@ -107,6 +109,8 @@ public class TechnicianMapperTest {
     private TechnicianUpdateDTO createUpdate() {
         TechnicianUpdateDTO update = new TechnicianUpdateDTO();
         update.setName("Updated Technician");
+        update.setSpecialty("Networks");
+        update.setPhone("11999998888");
         return update;
     }
 }
