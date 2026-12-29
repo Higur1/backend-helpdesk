@@ -102,6 +102,25 @@ Ticket
 
 Password is never an editable profile field. Changing it goes through the emailed reset link, the same flow used by whoever forgot it.
 
+### Account flows
+
+```mermaid
+sequenceDiagram
+    participant Admin
+    participant API
+    participant Mail
+    participant Customer
+    Admin->>API: POST /customers/invites with company email
+    API->>Mail: invite link with single use token
+    Customer->>API: POST /auth/accept-invite with token and profile data
+    API-->>Customer: account created as CUSTOMER
+    Customer->>API: POST /auth/forgot-password
+    API->>Mail: reset link, token stored only as hash
+    Customer->>API: POST /auth/reset-password with token and new password
+```
+
+The same shape covers email change: the request is made logged in, the confirmation link goes to the new address, the old address gets a notice, and the login only changes after the click.
+
 ## Endpoints
 
 ### Account
@@ -158,6 +177,27 @@ Technicians asking for `?active=false` get `403`. Deactivated customers are visi
 Closing a ticket fills `closedAt`. A closed ticket cannot be reopened.
 
 Listings accept `page`, `size` and `sort`, defaulting to 20 per page sorted by id, and answer with a page object holding `content` and totals.
+
+## Trying it with curl
+
+With the Compose stack up:
+
+```bash
+# Login as the example admin, token comes back in the Authorization header
+curl -i -X POST http://localhost:8080/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"higor@mail.com","password":"123"}'
+
+# List tickets, paged and searchable
+curl "http://localhost:8080/tickets?search=printer&page=0&size=20" \
+  -H "Authorization: Bearer <token>"
+
+# Open a ticket as the example customer
+curl -X POST http://localhost:8080/tickets \
+  -H "Authorization: Bearer <customer token>" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Printer not working","observation":"Third floor printer","priority":"HIGH","status":"OPEN","category":"HARDWARE","technicianId":2}'
+```
 
 ## Business rules
 
@@ -226,6 +266,16 @@ On an empty database the seed creates 12 technicians, 12 customers and 10 ticket
 | `torvalds@mail.com` | `abc` | CUSTOMER |
 
 These credentials are public on purpose, so anyone can try the demo. Treat its database as disposable.
+
+## Design decisions
+
+- **Invite instead of open signup.** This is an internal company system, so only emails the company recognizes become accounts. Open registration fits a public product, not a helpdesk.
+- **The server defines the profile.** A customer is born CUSTOMER, a technician is born TECHNICIAN and only an admin grants ADMIN. The request body never carries power.
+- **Deactivate instead of delete.** Tickets are history. Removing the person would break that history, so accounts are deactivated, blocked from login and hidden from listings, and can come back.
+- **Email and CPF are identity, not profile fields.** They leave the common update. Email changes with confirmation at the new address, because whoever controls the email controls password recovery. CPF is corrected only by an admin.
+- **Tokens stored only as hashes.** Invite, reset and email change tokens exist in plain text only inside the email. A database leak does not hand out working links.
+- **Same answer for unknown emails.** Forgot password always returns `204`, so the endpoint cannot be used to discover registered emails.
+- **Cache that can fail.** Redis speeds listings, and if it is down the read falls back to the database with a warning instead of an error.
 
 ## Known limitations
 
