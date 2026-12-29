@@ -30,7 +30,7 @@ public class CustomerMapperTest {
 
         assertEquals(1, result.getId());
         assertEquals("Customer", result.getName());
-        assertEquals("11122233344", result.getCpf());
+        assertEquals("***.***.***-44", result.getCpf());
         assertEquals("customer@email.com", result.getEmail());
         assertEquals(Set.of(Profile.CUSTOMER, Profile.ADMIN), result.getProfiles());
         assertEquals(LocalDate.of(2026, 12, 22), result.getCreatedAt());

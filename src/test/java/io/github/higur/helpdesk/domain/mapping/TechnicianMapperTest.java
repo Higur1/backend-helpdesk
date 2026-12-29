@@ -30,7 +30,7 @@ public class TechnicianMapperTest {
 
         assertEquals(2, result.getId());
         assertEquals("Technician", result.getName());
-        assertEquals("99988877766", result.getCpf());
+        assertEquals("***.***.***-66", result.getCpf());
         assertEquals("technician@email.com", result.getEmail());
         assertEquals(Set.of(Profile.TECHNICIAN, Profile.ADMIN), result.getProfiles());
         assertEquals(LocalDate.of(2026, 12, 22), result.getCreatedAt());
