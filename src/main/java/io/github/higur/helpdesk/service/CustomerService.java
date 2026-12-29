@@ -40,8 +40,8 @@ public class CustomerService {
         );
     }
 
-    public List<CustomerResponseDTO> findAll() {
-        return customerRepository.findAll().stream().map(mapper::toDTO).collect(Collectors.toList());
+    public List<CustomerResponseDTO> findAll(boolean active) {
+        return customerRepository.findByActive(active).stream().map(mapper::toDTO).collect(Collectors.toList());
     }
 
     public CustomerResponseDTO save(CustomerRequestDTO customerRequestDTO) {
