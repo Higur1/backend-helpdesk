@@ -263,7 +263,6 @@ public class TechnicianServiceTest {
 
         when(technicianRepository.findById(1)).thenReturn(Optional.of(oldTechnician));
         when(validator.cpfExists(update, 1)).thenReturn(false);
-        when(validator.emailExists(update, 1)).thenReturn(false);
         when(technicianRepository.save(oldTechnician)).thenReturn(oldTechnician);
         when(mapper.toDTO(oldTechnician)).thenReturn(expected);
 
@@ -340,7 +339,6 @@ public class TechnicianServiceTest {
 
         when(technicianRepository.findById(1)).thenReturn(Optional.of(oldTechnician));
         when(validator.cpfExists(update, 1)).thenReturn(false);
-        when(validator.emailExists(update, 1)).thenReturn(false);
         when(technicianRepository.save(oldTechnician)).thenReturn(oldTechnician);
         when(mapper.toDTO(oldTechnician)).thenReturn(response);
 
