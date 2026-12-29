@@ -5,7 +5,7 @@ import io.github.higur.helpdesk.domain.enums.Profile;
 import io.github.higur.helpdesk.domain.mapping.PersonMapper;
 import io.github.higur.helpdesk.repository.PersonRepository;
 import io.github.higur.helpdesk.security.CustomUserDetails;
-import io.github.higur.helpdesk.service.exceptions.ObjectNotFoundException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -63,11 +63,11 @@ public class CustomUserDetailsServiceTest {
     }
 
     @Test
-    void loadUserByUsernameThrowsObjectNotFoundExceptionWhenPersonDoesNotExist() {
+    void loadUserByUsernameThrowsUsernameNotFoundExceptionWhenPersonDoesNotExist() {
         when(personRepository.findByEmail("missing@email.com")).thenReturn(Optional.empty());
 
-        ObjectNotFoundException exception = assertThrows(
-                ObjectNotFoundException.class,
+        UsernameNotFoundException exception = assertThrows(
+                UsernameNotFoundException.class,
                 () -> customUserDetailsService.loadUserByUsername("missing@email.com")
         );
 
