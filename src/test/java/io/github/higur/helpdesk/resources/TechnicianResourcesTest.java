@@ -137,7 +137,7 @@ public class TechnicianResourcesTest {
         ArgumentCaptor<TechnicianRequestDTO> captor = ArgumentCaptor.forClass(TechnicianRequestDTO.class);
         verify(technicianService).save(captor.capture());
         assertEquals("Technician", captor.getValue().getName());
-        assertEquals(null, captor.getValue().getCpf());
+        assertEquals("606.884.650-48", captor.getValue().getCpf());
         assertEquals("technician@email.com", captor.getValue().getEmail());
         assertEquals("raw-password", captor.getValue().getPassword());
     }

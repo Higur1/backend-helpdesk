@@ -137,7 +137,7 @@ public class CustomerResourcesTest {
         ArgumentCaptor<CustomerRequestDTO> captor = ArgumentCaptor.forClass(CustomerRequestDTO.class);
         verify(customerService).save(captor.capture());
         assertEquals("Customer", captor.getValue().getName());
-        assertEquals(null, captor.getValue().getCpf());
+        assertEquals("606.884.650-48", captor.getValue().getCpf());
         assertEquals("customer@email.com", captor.getValue().getEmail());
         assertEquals("raw-password", captor.getValue().getPassword());
     }

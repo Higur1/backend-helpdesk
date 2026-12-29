@@ -73,7 +73,7 @@ public class TechnicianMapperTest {
         mapper.updateFromDTO(technician, update);
 
         assertEquals("Updated Technician", technician.getName());
-        assertEquals("11122233344", technician.getCpf());
+        assertEquals("99988877766", technician.getCpf());
         assertEquals("technician@email.com", technician.getEmail());
         assertEquals(2, technician.getId());
         assertEquals("encoded-password", technician.getPassword());
