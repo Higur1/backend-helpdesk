@@ -2,6 +2,7 @@ package io.github.higur.helpdesk.resources;
 
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerResponseDTO;
+import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerUpdateDTO;
 import io.github.higur.helpdesk.domain.enums.Profile;
 import io.github.higur.helpdesk.resources.exceptions.ResourceExceptionHandler;
 import io.github.higur.helpdesk.service.CustomerService;
@@ -142,19 +143,20 @@ public class CustomerResourcesTest {
 
     @Test
     void updateReturnsUpdatedCustomer() throws Exception {
-        when(customerService.update(eq(1), any(CustomerRequestDTO.class)))
+        when(customerService.update(eq(1), any(CustomerUpdateDTO.class)))
                 .thenReturn(createResponse(1, "Updated Customer"));
 
         mockMvc.perform(put("/customers/{id}", 1)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(validRequestJson()))
+                        .content(validUpdateJson()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Updated Customer"));
 
-        ArgumentCaptor<CustomerRequestDTO> captor = ArgumentCaptor.forClass(CustomerRequestDTO.class);
+        ArgumentCaptor<CustomerUpdateDTO> captor = ArgumentCaptor.forClass(CustomerUpdateDTO.class);
         verify(customerService).update(eq(1), captor.capture());
         assertEquals("Customer", captor.getValue().getName());
+        assertEquals("606.884.650-48", captor.getValue().getCpf());
         assertEquals("customer@email.com", captor.getValue().getEmail());
     }
 
@@ -162,10 +164,10 @@ public class CustomerResourcesTest {
     void updateWithInvalidBodyReturnsBadRequest() throws Exception {
         mockMvc.perform(put("/customers/{id}", 1)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(invalidRequestJson()))
+                        .content(invalidUpdateJson()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.errors.length()").value(4));
+                .andExpect(jsonPath("$.errors.length()").value(3));
 
         verify(customerService, never()).update(any(), any());
     }
@@ -221,6 +223,22 @@ public class CustomerResourcesTest {
                 + "\"cpf\":\"123\","
                 + "\"email\":\"invalid-email\","
                 + "\"password\":\"\""
+                + "}";
+    }
+
+    private String validUpdateJson() {
+        return "{"
+                + "\"name\":\"Customer\","
+                + "\"cpf\":\"606.884.650-48\","
+                + "\"email\":\"customer@email.com\""
+                + "}";
+    }
+
+    private String invalidUpdateJson() {
+        return "{"
+                + "\"name\":\"\","
+                + "\"cpf\":\"123\","
+                + "\"email\":\"invalid-email\""
                 + "}";
     }
 }

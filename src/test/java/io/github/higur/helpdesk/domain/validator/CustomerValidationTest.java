@@ -3,6 +3,7 @@ package io.github.higur.helpdesk.domain.validator;
 import io.github.higur.helpdesk.domain.Customer;
 import io.github.higur.helpdesk.domain.Person;
 import io.github.higur.helpdesk.domain.Ticket;
+import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerUpdateDTO;
 import io.github.higur.helpdesk.domain.enums.Priority;
 import io.github.higur.helpdesk.domain.enums.Status;
 import io.github.higur.helpdesk.repository.CustomerRepository;
@@ -37,88 +38,88 @@ public class CustomerValidationTest {
 
     @Test
     void cpfExistsWhenCpfIsNotFoundReturnsFalse() {
-        Customer customer = createCustomer(1);
-        when(personRepository.findByCpf(customer.getCpf())).thenReturn(Optional.empty());
+        CustomerUpdateDTO data = createUpdateDTO();
+        when(personRepository.findByCpf(data.getCpf())).thenReturn(Optional.empty());
 
-        boolean result = customerValidation.cpfExists(customer);
+        boolean result = customerValidation.cpfExists(data, 1);
 
         assertFalse(result);
-        verify(personRepository).findByCpf(customer.getCpf());
+        verify(personRepository).findByCpf(data.getCpf());
     }
 
     @Test
     void cpfExistsWhenCpfBelongsToAnotherPersonReturnsTrue() {
-        Customer customer = createCustomer(1);
+        CustomerUpdateDTO data = createUpdateDTO();
         Person found = createCustomer(2);
-        when(personRepository.findByCpf(customer.getCpf())).thenReturn(Optional.of(found));
+        when(personRepository.findByCpf(data.getCpf())).thenReturn(Optional.of(found));
 
-        boolean result = customerValidation.cpfExists(customer);
+        boolean result = customerValidation.cpfExists(data, 1);
 
         assertTrue(result);
     }
 
     @Test
     void cpfExistsWhenCpfBelongsToSameCustomerReturnsFalse() {
-        Customer customer = createCustomer(1);
+        CustomerUpdateDTO data = createUpdateDTO();
         Person found = createCustomer(1);
-        when(personRepository.findByCpf(customer.getCpf())).thenReturn(Optional.of(found));
+        when(personRepository.findByCpf(data.getCpf())).thenReturn(Optional.of(found));
 
-        boolean result = customerValidation.cpfExists(customer);
+        boolean result = customerValidation.cpfExists(data, 1);
 
         assertFalse(result);
     }
 
     @Test
     void cpfExistsWhenNewCustomerCpfIsFoundReturnsTrue() {
-        Customer customer = createCustomer(null);
+        CustomerUpdateDTO data = createUpdateDTO();
         Person found = createCustomer(2);
-        when(personRepository.findByCpf(customer.getCpf())).thenReturn(Optional.of(found));
+        when(personRepository.findByCpf(data.getCpf())).thenReturn(Optional.of(found));
 
-        boolean result = customerValidation.cpfExists(customer);
+        boolean result = customerValidation.cpfExists(data, null);
 
         assertTrue(result);
     }
 
     @Test
     void emailExistsWhenEmailIsNotFoundReturnsFalse() {
-        Customer customer = createCustomer(1);
-        when(personRepository.findByEmail(customer.getEmail())).thenReturn(Optional.empty());
+        CustomerUpdateDTO data = createUpdateDTO();
+        when(personRepository.findByEmail(data.getEmail())).thenReturn(Optional.empty());
 
-        boolean result = customerValidation.emailExists(customer);
+        boolean result = customerValidation.emailExists(data, 1);
 
         assertFalse(result);
-        verify(personRepository).findByEmail(customer.getEmail());
+        verify(personRepository).findByEmail(data.getEmail());
     }
 
     @Test
     void emailExistsWhenEmailBelongsToAnotherPersonReturnsTrue() {
-        Customer customer = createCustomer(1);
+        CustomerUpdateDTO data = createUpdateDTO();
         Person found = createCustomer(2);
-        when(personRepository.findByEmail(customer.getEmail())).thenReturn(Optional.of(found));
+        when(personRepository.findByEmail(data.getEmail())).thenReturn(Optional.of(found));
 
-        boolean result = customerValidation.emailExists(customer);
+        boolean result = customerValidation.emailExists(data, 1);
 
         assertTrue(result);
     }
 
     @Test
     void emailExistsWhenEmailBelongsToSameCustomerReturnsFalse() {
-        Customer customer = createCustomer(1);
+        CustomerUpdateDTO data = createUpdateDTO();
         Person found = createCustomer(1);
-        when(personRepository.findByEmail(customer.getEmail())).thenReturn(Optional.of(found));
+        when(personRepository.findByEmail(data.getEmail())).thenReturn(Optional.of(found));
 
-        boolean result = customerValidation.emailExists(customer);
+        boolean result = customerValidation.emailExists(data, 1);
 
         assertFalse(result);
     }
 
     @Test
     void emailExistsWhenNewCustomerEmailIsFoundReturnsTrue() {
-        Customer customer = createCustomer(null);
+        CustomerUpdateDTO data = createUpdateDTO();
         Person found = createCustomer(2);
-        when(personRepository.findByEmail(customer.getEmail())).thenReturn(Optional.of(found));
+        when(personRepository.findByEmail(data.getEmail())).thenReturn(Optional.of(found));
 
-        boolean result = customerValidation.emailExists(customer);
+        boolean result = customerValidation.emailExists(data, null);
 
         assertTrue(result);
     }
@@ -176,6 +177,14 @@ public class CustomerValidationTest {
             assertFalse(result);
         }
         verify(customerRepository).findById(1);
+    }
+
+    private CustomerUpdateDTO createUpdateDTO() {
+        CustomerUpdateDTO data = new CustomerUpdateDTO();
+        data.setName("Customer");
+        data.setCpf("11122233344");
+        data.setEmail("customer@email.com");
+        return data;
     }
 
     private Customer createCustomer(Integer id) {
