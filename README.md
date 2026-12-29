@@ -2,140 +2,151 @@
 
 [![CI](https://github.com/Higur1/backend-helpdesk/actions/workflows/ci.yml/badge.svg)](https://github.com/Higur1/backend-helpdesk/actions/workflows/ci.yml)
 
-API REST de um sistema de helpdesk para abertura, atendimento e acompanhamento de chamados técnicos. O sistema atende três perfis de usuário, administradores, técnicos e clientes, com controle de acesso por perfil em cada endpoint e autenticação stateless com JWT.
+REST API for a helpdesk system where customers open tickets, technicians work on them and an admin governs accounts. Access is controlled per role on every endpoint and authentication is stateless with JWT.
 
-Este é o backend do projeto. O frontend em Angular fica no repositório [front-helpdesk](https://github.com/Higur1/front-helpdesk).
+This is the backend. The Angular frontend lives in [front-helpdesk](https://github.com/Higur1/front-helpdesk).
 
-## O que o projeto tem
+## What the project has
 
-- **Autenticação e autorização com JWT**: login retorna o token no header `Authorization`, senhas armazenadas com BCrypt e acesso controlado por perfil com `@PreAuthorize` em cada recurso.
-- **Regras de negócio no service**: unicidade de CPF e e-mail validada na criação e na atualização, deleção bloqueada para clientes e técnicos com chamados em aberto e fechamento de chamado preenchendo a data de encerramento automaticamente.
-- **Modelo de domínio com herança JPA**: `Person` é a entidade base de `Customer` e `Technician`, com herança `JOINED` e perfis acumuláveis por usuário.
-- **Erros padronizados**: todas as exceções passam por um `@ControllerAdvice` e retornam JSON estruturado, incluindo a lista de campos inválidos nas falhas de validação.
-- **Testes e cobertura**: 233 testes automatizados, 95% de cobertura de instruções e 97% de cobertura de branches pelo JaCoCo, com a suíte completa rodando no GitHub Actions a cada push e pull request.
+- **Accounts by invitation**: an admin pre-registers a company email and the person completes their account from a single use link, always as CUSTOMER. Password reset and email change work the same way, with the token stored only as a hash.
+- **Roles that match the job**: customers see and open only their own tickets, technicians attend tickets and read active customers, and only an admin creates technicians, grants ADMIN, deactivates and reactivates accounts. The server defines the profile, never the request body.
+- **Ticket rules**: category, priority and status, customers editing title and observation only while the ticket is open, closed tickets that cannot be reopened, and deactivated people rejected as customer or technician.
+- **Listings on the server**: pagination, sorting and search by name or title, with CPF masked in every response.
+- **Protection on account endpoints**: rate limit on login and the public account flows, CORS restricted to configured origins, and deactivated users blocked at login and on existing tokens.
+- **Ready to run**: Docker Compose with MySQL, Redis and Mailpit, prod profile reading everything from environment variables, seed only on an empty database and a public health check.
+- **Tests**: 276 automated tests, including an integration test of the role matrix through the real security chain, running in GitHub Actions on every push and pull request.
 
-## Tecnologias
+## Technologies
 
-| Área | Tecnologia |
+| Area | Technology |
 |---|---|
-| Linguagem | Java 11 |
+| Language | Java 11 |
 | Framework | Spring Boot 2.3.12 |
-| Segurança | Spring Security e JWT (jjwt 0.7.0), assinatura HS512 |
-| Persistência | Spring Data JPA e Hibernate |
-| Banco de dados | MySQL 8 no perfil `dev`, H2 em memória no perfil `test` |
-| Validação | Bean Validation, incluindo validação de CPF |
-| Build | Maven, com wrapper incluso |
-| Testes | JUnit 5, Mockito, MockMvc e TestRestTemplate |
-| Cobertura | JaCoCo |
-| Integração contínua | GitHub Actions |
+| Security | Spring Security and JWT (jjwt 0.7.0), HS512 |
+| Persistence | Spring Data JPA and Hibernate |
+| Database | MySQL 8 in `dev` and `prod`, H2 in memory in `test` |
+| Cache | Redis, through Spring Cache |
+| Email | Spring Mail over SMTP, Mailpit locally |
+| Validation | Bean Validation, including CPF validation |
+| Build | Maven, wrapper included |
+| Tests | JUnit 5, Mockito, MockMvc and TestRestTemplate |
+| Coverage | JaCoCo |
+| CI | GitHub Actions, with Dependabot watching dependencies |
 
-## Arquitetura
-
-O projeto segue a arquitetura em camadas clássica do Spring Boot, com responsabilidades bem separadas:
-
-```
-resources/     Controllers REST, recebem a requisição e delegam ao service
-service/       Regras de negócio
-repository/    Interfaces Spring Data JPA
-domain/        Entidades, DTOs, enums, mappers e validators
-security/      Filtros JWT de autenticação e autorização, UserDetails
-config/        SecurityConfig e configuração dos perfis dev e test
-```
-
-Alguns pontos da estrutura:
-
-- **DTOs de entrada e saída**: cada entidade tem DTO de requisição, com as anotações de validação, e DTO de resposta, sem expor a entidade nem campos sensíveis como a senha.
-- **Mappers manuais**: a conversão entre entidade e DTO é código explícito, sem biblioteca de mapeamento, o que deixa o fluxo fácil de seguir e de testar.
-- **Validators dedicados**: as regras de unicidade de CPF e e-mail e a proteção contra deleção com chamados em aberto vivem em classes próprias, testadas isoladamente.
-- **Enums salvos como número**: `Profile`, `Status` e `Priority` são gravados no banco como inteiros e convertidos na borda da aplicação.
-
-### Modelo de domínio
+## Architecture
 
 ```
-Person (abstrata, herança JOINED)
-├── Technician    possui a lista de tickets atribuídos
-└── Customer      possui a lista de tickets abertos
+resources/     REST controllers, delegate to services
+service/       Business rules, including account flows and mail
+repository/    Spring Data JPA interfaces
+domain/        Entities, DTOs, enums, mappers and validators
+security/      JWT filters, token helpers and user details
+config/        Security, cache and profile configuration
+```
+
+- **Request and response DTOs**: input is validated on the DTO and responses never expose the entity, the password or the full CPF.
+- **Manual mappers**: entity to DTO conversion is explicit code, easy to follow and to test.
+- **Enums stored as numbers**: `Profile`, `Status`, `Priority` and `Category` are integers in the database and enums at the application edge.
+
+### Domain model
+
+```
+Person (abstract, JOINED inheritance)
+├── Technician    specialty, phone, assigned tickets
+└── Customer      department, phone, workplace, opened tickets
 
 Ticket
-├── Customer      ManyToOne, quem abriu o chamado
-├── Technician    ManyToOne, quem atende o chamado
-├── Priority      LOW, MEDIUM ou HIGH
-└── Status        OPEN, PROCEEDING ou CLOSED
+├── Customer      who opened it
+├── Technician    who attends it
+├── Priority      LOW, MEDIUM or HIGH
+├── Status        OPEN, PROCEEDING or CLOSED
+└── Category      ACCESS, HARDWARE, SOFTWARE, NETWORK or OTHER
 ```
 
-Com a herança `JOINED`, existe uma tabela `person` com os campos comuns e tabelas separadas para `technician` e `customer`. A autenticação consulta o `PersonRepository`, então qualquer pessoa cadastrada, cliente, técnico ou administrador, faz login pelo mesmo endpoint.
+### Roles
 
-### Perfis de acesso
-
-| Perfil | Código | Role no Spring Security |
+| Role | Code | Spring Security authority |
 |---|---|---|
 | ADMIN | 0 | `ROLE_ADMIN` |
 | CUSTOMER | 1 | `ROLE_CUSTOMER` |
 | TECHNICIAN | 2 | `ROLE_TECHNICIAN` |
 
-Os perfis ficam numa tabela `profiles` como coleção de inteiros, e um usuário pode acumular mais de um. No seed de dados, por exemplo, existem técnicos com `ADMIN` e `TECHNICIAN` ao mesmo tempo.
+## Authentication
 
-## Autenticação
+1. `POST /login` with email and password returns the JWT in the `Authorization: Bearer <token>` header.
+2. Following requests send that header and the authorization filter validates signature and expiration.
+3. Invalid credentials return `401`. A valid token without the required role returns `403`, and so does a deactivated account.
 
-O fluxo é completamente stateless, sem sessão no servidor:
-
-1. O cliente envia `POST /login` com e-mail e senha em JSON.
-2. O `JWTAuthenticationFilter` autentica as credenciais pelo `AuthenticationManager`, conferindo a senha com BCrypt.
-3. Em caso de sucesso, o token JWT volta no header `Authorization: Bearer <token>`.
-4. As requisições seguintes enviam esse header.
-5. O `JWTAuthorizationFilter` valida a assinatura e a expiração do token e popula o `SecurityContext` com os perfis do usuário.
-
-Credencial inválida retorna `401` com JSON de erro padronizado. Rota protegida sem token retorna `403`, e token válido sem o perfil exigido pelo endpoint também retorna `403`.
+Password is never an editable profile field. Changing it goes through the emailed reset link, the same flow used by whoever forgot it.
 
 ## Endpoints
 
-### Autenticação
+### Account
 
-| Método | Rota | Acesso | Descrição |
+| Method | Route | Access | Description |
 |---|---|---|---|
-| POST | `/login` | Público | Autentica e retorna o JWT no header `Authorization` |
+| POST | `/login` | Public | Authenticate and return the JWT |
+| GET | `/auth/me` | Logged in | The logged in person, without password or CPF |
+| POST | `/auth/forgot-password` | Public | Email a reset link, always `204` |
+| POST | `/auth/reset-password` | Public | Set a new password from the link token |
+| POST | `/auth/accept-invite` | Public | Complete a customer account from the invite token |
+| POST | `/auth/change-email` | Logged in | Request an email change, confirmed at the new address |
+| POST | `/auth/confirm-email-change` | Public | Confirm the email change from the link token |
+| GET | `/actuator/health` | Public | Health check, no details exposed |
 
-### Clientes
+### Customers
 
-| Método | Rota | Perfis | Descrição |
+| Method | Route | Roles | Description |
 |---|---|---|---|
-| GET | `/customers` | ADMIN, TECHNICIAN | Lista todos os clientes |
-| GET | `/customers/{id}` | ADMIN, TECHNICIAN | Busca um cliente pelo id |
-| POST | `/customers` | ADMIN, TECHNICIAN | Cadastra um cliente |
-| PUT | `/customers/{id}` | ADMIN, TECHNICIAN | Atualiza um cliente |
-| DELETE | `/customers/{id}` | ADMIN, TECHNICIAN | Remove um cliente, bloqueado com chamados em aberto |
+| GET | `/customers` | ADMIN, TECHNICIAN | Paged list, `active` and `search` parameters |
+| GET | `/customers/{id}` | ADMIN, TECHNICIAN | One customer |
+| POST | `/customers` | ADMIN | Create a customer |
+| POST | `/customers/invites` | ADMIN | Invite a customer by company email |
+| PUT | `/customers/{id}` | ADMIN | Update name, department, phone and workplace |
+| PATCH | `/customers/{id}/reactivate` | ADMIN | Reactivate a deactivated customer |
+| PATCH | `/customers/{id}/cpf` | ADMIN | Correct a CPF |
+| DELETE | `/customers/{id}` | ADMIN | Deactivate, blocked with open tickets |
 
-### Técnicos
+Technicians asking for `?active=false` get `403`. Deactivated customers are visible to admins only.
 
-| Método | Rota | Perfis | Descrição |
+### Technicians
+
+| Method | Route | Roles | Description |
 |---|---|---|---|
-| GET | `/technicians` | ADMIN | Lista todos os técnicos |
-| GET | `/technicians/{id}` | ADMIN | Busca um técnico pelo id |
-| POST | `/technicians` | ADMIN | Cadastra um técnico |
-| PUT | `/technicians/{id}` | ADMIN | Atualiza um técnico |
-| DELETE | `/technicians/{id}` | ADMIN | Remove um técnico, bloqueado com chamados em aberto |
+| GET | `/technicians` | ADMIN | Paged list, `active` and `search` parameters |
+| GET | `/technicians/summary` | ADMIN, TECHNICIAN, CUSTOMER | Active technicians with id and name only |
+| GET | `/technicians/{id}` | ADMIN | One technician |
+| POST | `/technicians` | ADMIN | Create a technician |
+| PUT | `/technicians/{id}` | ADMIN | Update name, specialty, phone and profiles |
+| PATCH | `/technicians/{id}/reactivate` | ADMIN | Reactivate a deactivated technician |
+| PATCH | `/technicians/{id}/cpf` | ADMIN | Correct a CPF |
+| DELETE | `/technicians/{id}` | ADMIN | Deactivate, blocked with open tickets |
 
-### Chamados
+### Tickets
 
-| Método | Rota | Perfis | Descrição |
+| Method | Route | Roles | Description |
 |---|---|---|---|
-| GET | `/tickets` | ADMIN, TECHNICIAN | Lista todos os chamados |
-| GET | `/tickets/{id}` | ADMIN, TECHNICIAN | Busca um chamado pelo id |
-| POST | `/tickets` | ADMIN, TECHNICIAN, CUSTOMER | Abre um chamado |
-| PUT | `/tickets/{id}` | ADMIN, TECHNICIAN | Atualiza um chamado, incluindo cliente e técnico responsáveis |
+| GET | `/tickets` | ADMIN, TECHNICIAN, CUSTOMER | Paged list, `search` by title. Customers see only their own |
+| GET | `/tickets/{id}` | ADMIN, TECHNICIAN, CUSTOMER | One ticket. Another customer's ticket answers `404` |
+| POST | `/tickets` | ADMIN, TECHNICIAN, CUSTOMER | Open a ticket. For customers, the owner is always themselves |
+| PATCH | `/tickets/{id}` | CUSTOMER | Edit title and observation while open |
+| PUT | `/tickets/{id}` | ADMIN, TECHNICIAN | Full update by the team |
 
-Ao mudar o status de um chamado para `CLOSED`, o campo `closedAt` é preenchido com a data atual. Se o chamado for reaberto, `closedAt` volta a ficar vazio. Manter um chamado fechado numa edição preserva a data de fechamento original.
+Closing a ticket fills `closedAt`. A closed ticket cannot be reopened.
 
-## Regras de negócio
+Listings accept `page`, `size` and `sort`, defaulting to 20 per page sorted by id, and answer with a page object holding `content` and totals.
 
-- **CPF e e-mail únicos**: a unicidade é validada na criação e na atualização. Na atualização, a checagem só roda quando o campo muda, para não acusar conflito com o próprio registro.
-- **Deleção protegida**: cliente ou técnico com chamado `OPEN` ou `PROCEEDING` não pode ser removido. Com todos os chamados fechados, a remoção é permitida.
-- **Senha com BCrypt**: a senha nunca é gravada em texto puro. Na atualização, se o valor enviado for igual ao hash já salvo, ele não é codificado de novo.
-- **Chamado sempre com cliente e técnico válidos**: abrir ou atualizar um chamado com cliente ou técnico inexistente retorna erro, sem gravar nada.
+## Business rules
 
-## Tratamento de erros
+- **CPF and email are identity**: unique, normalized before storage and lookup, and absent from the common update. Email changes only with confirmation at the new address and CPF only through admin correction.
+- **Deactivation instead of deletion**: with open or proceeding tickets it is blocked. Otherwise the person is deactivated, cannot log in, disappears from listings and selects, and can be reactivated by an admin.
+- **Single use tokens**: invite, password reset and email change tokens are random, short lived, stored only as SHA-256 hashes and invalidated when a new one is issued or used.
+- **No account enumeration**: forgot password answers the same whether the email exists or not, and token errors are generic.
+- **Duplicate race**: creation runs in a transaction and a uniqueness violation from the database answers `409`.
 
-Todas as exceções são interceptadas pelo `ResourceExceptionHandler` e retornam o mesmo formato de JSON:
+## Errors
+
+Every exception goes through one handler and returns the same JSON shape:
 
 ```json
 {
@@ -147,99 +158,62 @@ Todas as exceções são interceptadas pelo `ResourceExceptionHandler` e retorna
 }
 ```
 
-Falhas de validação retornam `400` com a lista detalhada dos campos inválidos e a mensagem de cada um. Conflitos de integridade, como CPF ou e-mail duplicado, também retornam `400` no mesmo formato.
+Validation failures return `400` with the invalid fields and their messages.
 
-## Como rodar
+## Running it
 
-### Pré-requisitos
+### Docker Compose
 
-- Java 11 ou superior
-- Maven 3.6 ou superior, ou o wrapper `./mvnw` incluso no projeto
-- MySQL 8, apenas para o perfil `dev`
+The whole backend stack, MySQL, Redis, Mailpit and the API:
 
-### Variáveis de ambiente
+```bash
+docker compose up --build
+```
 
-| Variável | Descrição |
-|---|---|
-| `JWT_SECRET` | Chave usada para assinar os tokens JWT |
-| `EXPIRATION_TIME` | Tempo de expiração do token, em milissegundos |
-| `DB_DEV_URL` | URL JDBC do MySQL, apenas no perfil `dev` |
-| `DB_DEV_USERNAME` | Usuário do banco, apenas no perfil `dev` |
-| `DB_DEV_PASSWORD` | Senha do banco, apenas no perfil `dev` |
+The API answers at `http://localhost:8080`, the health check at `http://localhost:8080/actuator/health` and the Mailpit inbox, where invite and reset emails land, at `http://localhost:8025`. Local defaults cover every variable, so no `.env` file is needed to try it. Copy `.env.example` to `.env` to change any value.
 
-### Perfil test, sem configuração externa
-
-Roda com H2 em memória e os dados de exemplo já cadastrados:
+### Test profile, no external setup
 
 ```bash
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=test
 ```
 
-O console do H2 fica em `http://localhost:8080/h2-console`, com JDBC URL `jdbc:h2:mem:testdb`, usuário `sa` e senha vazia. O console só é público nesse perfil.
+Runs on in memory H2 with the example data. The H2 console is at `http://localhost:8080/h2-console` and is public only in this profile.
 
-### Perfil dev, com MySQL
+### Environment variables
 
-```bash
-export JWT_SECRET=minha-chave-secreta
-export EXPIRATION_TIME=86400000
-export DB_DEV_URL=jdbc:mysql://localhost:3306/helpdesk
-export DB_DEV_USERNAME=root
-export DB_DEV_PASSWORD=senha
+Every variable the application reads is listed in `.env.example`, with local example values: port, database, JWT secret and expiration, CORS origins, frontend URL for email links, SMTP settings and Redis address. In production the `prod` profile reads the database from `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` and the port from `PORT`.
 
-./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
-```
-
-### Build
-
-```bash
-./mvnw clean package
-java -jar target/helpdesk-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev
-```
-
-## Testes e cobertura
-
-A suíte tem **233 testes** em 32 arquivos, com **95% de cobertura de instruções** e **97% de cobertura de branches** medidos pelo JaCoCo:
-
-| Camada | O que é testado |
-|---|---|
-| Services | Regras de negócio de clientes, técnicos e chamados, incluindo conflitos, deleção protegida e ciclo de vida do chamado |
-| Validators | Unicidade de CPF e e-mail e proteção contra deleção com chamados em aberto |
-| Controllers | Status HTTP, corpo JSON, header `Location` na criação e erros de validação, com MockMvc |
-| Segurança | Geração e validação de JWT, filtros de autenticação e autorização e integração da configuração de segurança subindo a aplicação completa |
-| Domínio e DTOs | Entidades, enums, mappers e validação dos DTOs de requisição |
-| Repositório | Consultas do `PersonRepository` contra H2 |
+## Tests
 
 ```bash
 ./mvnw test
 ```
 
-O relatório de cobertura é gerado em `target/site/jacoco/index.html` ao final da execução. Todo push e pull request para a `master` roda a suíte completa no GitHub Actions.
+276 tests across services, validators, controllers, security filters, DTO validation, repositories and the role matrix integration test. The JaCoCo report lands in `target/site/jacoco/index.html`. Every push and pull request to `master` runs the full suite in GitHub Actions.
 
-## Dados de exemplo
+## Example data
 
-Ao iniciar nos perfis `dev` ou `test`, o banco já vem com 12 técnicos, 12 clientes e 10 chamados em estados variados, para explorar a API sem precisar cadastrar nada.
+On an empty database the seed creates 12 technicians, 12 customers and 10 tickets. Restarting never reseeds.
 
-| E-mail | Senha | Perfis |
+| Email | Password | Roles |
 |---|---|---|
-| `higor@mail.com` | `123` | ADMIN e TECHNICIAN |
+| `higor@mail.com` | `123` | ADMIN and TECHNICIAN |
 | `linus@mail.com` | `234` | TECHNICIAN |
 | `torvalds@mail.com` | `abc` | CUSTOMER |
 
-## Estrutura de pastas
+These credentials are public on purpose, so anyone can try the demo. Treat its database as disposable.
 
-```
-io.github.higur.helpdesk
-├── config/          SecurityConfig, DevConfig e TestConfig
-├── domain/          Entidades, enums, DTOs, mappers e validators
-├── repository/      Interfaces Spring Data JPA
-├── resources/       Controllers REST e tratamento de exceções
-├── security/        Filtros JWT, JWTUtils e UserDetails
-└── service/         Regras de negócio e seed de dados
-```
+## Known limitations
 
-## Autor
+- The stack is old: Spring Boot 2.3, jjwt 0.7.0 and Java 11 are out of support. Fine for a portfolio demo, not for real production data.
+- Schema comes from Hibernate `ddl-auto: update`, with no migrations yet.
+- The rate limit counter lives in memory, which fits a single instance. More instances would need the shared Redis.
+- The frontend still needs its account screens and the paged listing shape.
 
-**Higor Amaral Hungria**, desenvolvedor backend Java e Spring Boot.
+## Author
+
+**Higor Hungria**, backend developer focused on Java and Spring Boot.
 
 - GitHub: [github.com/Higur1](https://github.com/Higur1)
 - LinkedIn: [linkedin.com/in/higorhungria](https://www.linkedin.com/in/higorhungria)
