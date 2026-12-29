@@ -11,6 +11,7 @@ import io.github.higur.helpdesk.domain.mapping.TicketMapper;
 import io.github.higur.helpdesk.repository.CustomerRepository;
 import io.github.higur.helpdesk.repository.TechnicianRepository;
 import io.github.higur.helpdesk.repository.TicketRepository;
+import io.github.higur.helpdesk.service.exceptions.DataIntegrityViolationException;
 import io.github.higur.helpdesk.service.exceptions.ObjectNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -147,6 +148,65 @@ public class TicketServiceTest {
         );
 
         assertEquals("Technician Not Found", exception.getMessage());
+        verifyNoInteractions(mapper);
+        verify(ticketRepository, never()).save(any());
+    }
+
+@Test
+    void saveWithDeactivatedCustomerThrowsDataIntegrityViolationException() {
+        TicketRequestDTO request = createRequest(Status.OPEN);
+        Customer customer = createCustomer(1);
+        customer.setActive(false);
+        Technician technician = createTechnician(2);
+        when(customerRepository.findById(1)).thenReturn(Optional.of(customer));
+        when(technicianRepository.findById(2)).thenReturn(Optional.of(technician));
+
+        DataIntegrityViolationException exception = assertThrows(
+                DataIntegrityViolationException.class,
+                () -> ticketService.save(request)
+        );
+
+        assertEquals("Customer is deactivated", exception.getMessage());
+        verifyNoInteractions(mapper);
+        verify(ticketRepository, never()).save(any());
+    }
+
+    @Test
+    void saveWithDeactivatedTechnicianThrowsDataIntegrityViolationException() {
+        TicketRequestDTO request = createRequest(Status.OPEN);
+        Customer customer = createCustomer(1);
+        Technician technician = createTechnician(2);
+        technician.setActive(false);
+        when(customerRepository.findById(1)).thenReturn(Optional.of(customer));
+        when(technicianRepository.findById(2)).thenReturn(Optional.of(technician));
+
+        DataIntegrityViolationException exception = assertThrows(
+                DataIntegrityViolationException.class,
+                () -> ticketService.save(request)
+        );
+
+        assertEquals("Technician is deactivated", exception.getMessage());
+        verifyNoInteractions(mapper);
+        verify(ticketRepository, never()).save(any());
+    }
+
+    @Test
+    void updateWithDeactivatedTechnicianThrowsDataIntegrityViolationException() {
+        Ticket ticket = createTicket(1, Status.OPEN);
+        TicketRequestDTO request = createRequest(Status.PROCEEDING);
+        Customer customer = createCustomer(1);
+        Technician technician = createTechnician(2);
+        technician.setActive(false);
+        when(ticketRepository.findById(1)).thenReturn(Optional.of(ticket));
+        when(customerRepository.findById(1)).thenReturn(Optional.of(customer));
+        when(technicianRepository.findById(2)).thenReturn(Optional.of(technician));
+
+        DataIntegrityViolationException exception = assertThrows(
+                DataIntegrityViolationException.class,
+                () -> ticketService.update(1, request)
+        );
+
+        assertEquals("Technician is deactivated", exception.getMessage());
         verifyNoInteractions(mapper);
         verify(ticketRepository, never()).save(any());
     }
