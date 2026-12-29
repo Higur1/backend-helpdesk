@@ -83,6 +83,13 @@ public class TechnicianService {
         return mapper.toDTO(technicianRepository.save(oldTechnician));
     }
 
+    public void reactivate(Integer id) {
+        Technician technician = technicianRepository.findById(id)
+                .orElseThrow(() -> new ObjectNotFoundException("Object Not Found!"));
+        technician.setActive(true);
+        technicianRepository.save(technician);
+    }
+
     public void delete(Integer id) {
         Technician technician = technicianRepository.findById(id).orElseThrow(() -> new ObjectNotFoundException("Object Not Found"));
         if (validator.haveATicketOpenOrProceeding(technician)){

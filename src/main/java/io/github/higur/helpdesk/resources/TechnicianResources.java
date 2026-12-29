@@ -11,6 +11,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -59,6 +61,12 @@ public class TechnicianResources {
     @PutMapping(value = "/{id}")
     public ResponseEntity<TechnicianResponseDTO> update(@PathVariable Integer id, @Valid @RequestBody TechnicianUpdateDTO technicianUpdateDTO) {
         return ResponseEntity.ok().body(technicianService.update(id, technicianUpdateDTO));
+    }
+
+    @PatchMapping(value = "/{id}/reactivate")
+    public ResponseEntity<Void> reactivate(@PathVariable Integer id) {
+        technicianService.reactivate(id);
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping(value = "/{id}")
