@@ -3,6 +3,7 @@ package io.github.higur.helpdesk.service;
 import io.github.higur.helpdesk.domain.Technician;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianResponseDTO;
+import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianUpdateDTO;
 import io.github.higur.helpdesk.domain.enums.Profile;
 import io.github.higur.helpdesk.domain.mapping.TechnicianMapper;
 import io.github.higur.helpdesk.domain.validator.TechnicianValidator;
@@ -77,10 +78,10 @@ public class TechnicianServiceTest {
         Technician technician = createTechnician(1);
         TechnicianResponseDTO expected = new TechnicianResponseDTO(technician);
 
+        when(validator.cpfExists(request, null)).thenReturn(false);
+        when(validator.emailExists(request, null)).thenReturn(false);
         when(passwordEncoder.encode("raw-password")).thenReturn("encoded-password");
         when(mapper.toEntity(request)).thenReturn(technician);
-        when(validator.cpfExists(technician)).thenReturn(false);
-        when(validator.emailExists(technician)).thenReturn(false);
         when(technicianRepository.save(technician)).thenReturn(technician);
         when(mapper.toDTO(technician)).thenReturn(expected);
 
@@ -150,12 +151,12 @@ public class TechnicianServiceTest {
 
     @Test
     void updateWithNonExistingIdThrowsObjectNotFoundException() {
-        TechnicianRequestDTO request = createRequest();
+        TechnicianUpdateDTO update = createUpdate();
         when(technicianRepository.findById(99)).thenReturn(Optional.empty());
 
         ObjectNotFoundException exception = assertThrows(
                 ObjectNotFoundException.class,
-                () -> technicianService.update(99, request)
+                () -> technicianService.update(99, update)
         );
 
         assertEquals("Object Not Found!", exception.getMessage());
@@ -186,118 +187,86 @@ public class TechnicianServiceTest {
     }
 
     @Test
-    void updateWithSamePasswordKeepsOldPasswordWithoutEncoding() {
+    void updateKeepsPasswordUnchanged() {
         Technician oldTechnician = createTechnician(1);
-        TechnicianRequestDTO request = createRequest();
-        request.setPassword("encoded-password");
-        request.addProfile(Profile.TECHNICIAN);
+        TechnicianUpdateDTO update = createUpdate();
+        update.addProfile(Profile.TECHNICIAN);
         TechnicianResponseDTO expected = new TechnicianResponseDTO(oldTechnician);
 
         when(technicianRepository.findById(1)).thenReturn(Optional.of(oldTechnician));
         when(technicianRepository.save(oldTechnician)).thenReturn(oldTechnician);
         when(mapper.toDTO(oldTechnician)).thenReturn(expected);
 
-        TechnicianResponseDTO result = technicianService.update(1, request);
+        TechnicianResponseDTO result = technicianService.update(1, update);
 
         assertEquals(1, result.getId());
         assertEquals("encoded-password", oldTechnician.getPassword());
         assertEquals(Set.of(Profile.TECHNICIAN), oldTechnician.getProfiles());
         verifyNoInteractions(passwordEncoder);
-        verify(mapper).updateFromDTO(oldTechnician, request);
-        verify(technicianRepository).save(oldTechnician);
-    }
-
-    @Test
-    void updateWithDifferentPasswordEncodesNewPassword() {
-        Technician oldTechnician = createTechnician(1);
-        TechnicianRequestDTO request = createRequest();
-        request.setPassword("new-raw-password");
-        request.addProfile(Profile.TECHNICIAN);
-        TechnicianResponseDTO expected = new TechnicianResponseDTO(oldTechnician);
-
-        when(technicianRepository.findById(1)).thenReturn(Optional.of(oldTechnician));
-        when(passwordEncoder.encode("new-raw-password")).thenReturn("new-encoded-password");
-        when(technicianRepository.save(oldTechnician)).thenReturn(oldTechnician);
-        when(mapper.toDTO(oldTechnician)).thenReturn(expected);
-
-        TechnicianResponseDTO result = technicianService.update(1, request);
-
-        assertEquals(1, result.getId());
-        assertEquals("new-encoded-password", oldTechnician.getPassword());
-        assertEquals(Set.of(Profile.TECHNICIAN), oldTechnician.getProfiles());
-        verify(passwordEncoder).encode("new-raw-password");
-        verify(mapper).updateFromDTO(oldTechnician, request);
+        verify(mapper).updateFromDTO(oldTechnician, update);
         verify(technicianRepository).save(oldTechnician);
     }
 
     @Test
     void updateChangingEmailToExistingOneThrowsDataIntegrityViolationException() {
-        TechnicianRequestDTO request = createRequest();
-        request.setPassword("encoded-password");
-        request.setEmail("maria@email.com");
+        TechnicianUpdateDTO update = createUpdate();
+        update.setEmail("maria@email.com");
 
-        assertUpdateConflict(request, false, true, "Already exists: EMAIL");
+        assertUpdateConflict(update, false, true, "Already exists: EMAIL");
     }
 
     @Test
     void updateChangingCpfToExistingOneThrowsDataIntegrityViolationException() {
-        TechnicianRequestDTO request = createRequest();
-        request.setPassword("encoded-password");
-        request.setCpf("99988877766");
+        TechnicianUpdateDTO update = createUpdate();
+        update.setCpf("99988877766");
 
-        assertUpdateConflict(request, true, false, "Already exists: CPF");
+        assertUpdateConflict(update, true, false, "Already exists: CPF");
     }
 
     @Test
     void updateWithoutChangingEmailOrCpfSkipsConflictCheckAndSaves() {
         Technician oldTechnician = createTechnician(1);
-        TechnicianRequestDTO request = createRequest();
-        request.setName("Higor Amaral");
-        request.setPassword("encoded-password");
-        request.addProfile(Profile.TECHNICIAN);
+        TechnicianUpdateDTO update = createUpdate();
+        update.setName("Higor Amaral");
+        update.addProfile(Profile.TECHNICIAN);
         TechnicianResponseDTO expected = new TechnicianResponseDTO(oldTechnician);
 
         when(technicianRepository.findById(1)).thenReturn(Optional.of(oldTechnician));
         when(technicianRepository.save(oldTechnician)).thenReturn(oldTechnician);
         when(mapper.toDTO(oldTechnician)).thenReturn(expected);
 
-        TechnicianResponseDTO result = technicianService.update(1, request);
+        TechnicianResponseDTO result = technicianService.update(1, update);
 
         assertEquals(1, result.getId());
         assertEquals(Set.of(Profile.TECHNICIAN), oldTechnician.getProfiles());
         verifyNoInteractions(validator);
         verify(mapper, never()).toEntity(any());
-        verify(mapper).updateFromDTO(oldTechnician, request);
+        verify(mapper).updateFromDTO(oldTechnician, update);
         verify(technicianRepository).save(oldTechnician);
     }
 
     @Test
     void updateChangingEmailAndCpfToAvailableValuesChecksConflictsAndSaves() {
         Technician oldTechnician = createTechnician(1);
-        TechnicianRequestDTO request = createRequest();
-        request.setCpf("99988877766");
-        request.setEmail("maria@email.com");
-        request.setPassword("encoded-password");
-        request.addProfile(Profile.TECHNICIAN);
-        Technician changedTechnician = createTechnician(1);
-        changedTechnician.setCpf(request.getCpf());
-        changedTechnician.setEmail(request.getEmail());
+        TechnicianUpdateDTO update = createUpdate();
+        update.setCpf("99988877766");
+        update.setEmail("maria@email.com");
+        update.addProfile(Profile.TECHNICIAN);
         TechnicianResponseDTO expected = new TechnicianResponseDTO(oldTechnician);
 
         when(technicianRepository.findById(1)).thenReturn(Optional.of(oldTechnician));
-        when(mapper.toEntity(request)).thenReturn(changedTechnician);
-        when(validator.cpfExists(changedTechnician)).thenReturn(false);
-        when(validator.emailExists(changedTechnician)).thenReturn(false);
+        when(validator.cpfExists(update, 1)).thenReturn(false);
+        when(validator.emailExists(update, 1)).thenReturn(false);
         when(technicianRepository.save(oldTechnician)).thenReturn(oldTechnician);
         when(mapper.toDTO(oldTechnician)).thenReturn(expected);
 
-        TechnicianResponseDTO result = technicianService.update(1, request);
+        TechnicianResponseDTO result = technicianService.update(1, update);
 
         assertEquals(1, result.getId());
         assertEquals(Set.of(Profile.TECHNICIAN), oldTechnician.getProfiles());
-        verify(validator).cpfExists(changedTechnician);
-        verify(validator).emailExists(changedTechnician);
-        verify(mapper).updateFromDTO(oldTechnician, request);
+        verify(validator).cpfExists(update, 1);
+        verify(validator).emailExists(update, 1);
+        verify(mapper).updateFromDTO(oldTechnician, update);
         verify(technicianRepository).save(oldTechnician);
     }
 
@@ -310,18 +279,23 @@ public class TechnicianServiceTest {
         return request;
     }
 
+    private TechnicianUpdateDTO createUpdate() {
+        TechnicianUpdateDTO update = new TechnicianUpdateDTO();
+        update.setName("Higor");
+        update.setCpf("11122233344");
+        update.setEmail("higor@email.com");
+        return update;
+    }
+
     private Technician createTechnician(Integer id) {
         return new Technician(id, "Higor", "11122233344", "higor@email.com", "encoded-password");
     }
 
     private void assertSaveConflict(boolean cpfExists, boolean emailExists, String expectedMessage) {
         TechnicianRequestDTO request = createRequest();
-        Technician technician = createTechnician(1);
 
-        when(passwordEncoder.encode("raw-password")).thenReturn("encoded-password");
-        when(mapper.toEntity(request)).thenReturn(technician);
-        when(validator.cpfExists(technician)).thenReturn(cpfExists);
-        when(validator.emailExists(technician)).thenReturn(emailExists);
+        when(validator.cpfExists(request, null)).thenReturn(cpfExists);
+        when(validator.emailExists(request, null)).thenReturn(emailExists);
 
         DataIntegrityViolationException exception = assertThrows(
                 DataIntegrityViolationException.class,
@@ -329,23 +303,21 @@ public class TechnicianServiceTest {
         );
 
         assertEquals(expectedMessage, exception.getMessage());
+        verifyNoInteractions(passwordEncoder);
+        verify(mapper, never()).toEntity(any());
         verify(technicianRepository, never()).save(any());
     }
 
-    private void assertUpdateConflict(TechnicianRequestDTO request, boolean cpfExists, boolean emailExists, String expectedMessage) {
+    private void assertUpdateConflict(TechnicianUpdateDTO update, boolean cpfExists, boolean emailExists, String expectedMessage) {
         Technician oldTechnician = createTechnician(1);
-        Technician changedTechnician = createTechnician(1);
-        changedTechnician.setCpf(request.getCpf());
-        changedTechnician.setEmail(request.getEmail());
 
         when(technicianRepository.findById(1)).thenReturn(Optional.of(oldTechnician));
-        when(mapper.toEntity(request)).thenReturn(changedTechnician);
-        when(validator.cpfExists(changedTechnician)).thenReturn(cpfExists);
-        when(validator.emailExists(changedTechnician)).thenReturn(emailExists);
+        when(validator.cpfExists(update, 1)).thenReturn(cpfExists);
+        when(validator.emailExists(update, 1)).thenReturn(emailExists);
 
         DataIntegrityViolationException exception = assertThrows(
                 DataIntegrityViolationException.class,
-                () -> technicianService.update(1, request)
+                () -> technicianService.update(1, update)
         );
 
         assertEquals(expectedMessage, exception.getMessage());
@@ -354,29 +326,26 @@ public class TechnicianServiceTest {
     }
 
     @Test
-    void updateChangingOnlyCpfChecksCandidateWithSameIdAndSavesNewProfiles() {
+    void updateChangingOnlyCpfChecksWithSameIdAndSavesNewProfiles() {
         Technician oldTechnician = createTechnician(1);
-        TechnicianRequestDTO requestDTO = createRequest();
-        requestDTO.setCpf("99988877766");
-        requestDTO.setPassword("encoded-password");
-        requestDTO.addProfile(Profile.TECHNICIAN);
-        requestDTO.addProfile(Profile.ADMIN);
-        Technician candidate = createTechnician(null);
-        candidate.setCpf(requestDTO.getCpf());
+        TechnicianUpdateDTO update = createUpdate();
+        update.setCpf("99988877766");
+        update.addProfile(Profile.TECHNICIAN);
+        update.addProfile(Profile.ADMIN);
         TechnicianResponseDTO response = new TechnicianResponseDTO(oldTechnician);
 
         when(technicianRepository.findById(1)).thenReturn(Optional.of(oldTechnician));
-        when(mapper.toEntity(requestDTO)).thenReturn(candidate);
-        when(validator.cpfExists(candidate)).thenReturn(false);
-        when(validator.emailExists(candidate)).thenReturn(false);
+        when(validator.cpfExists(update, 1)).thenReturn(false);
+        when(validator.emailExists(update, 1)).thenReturn(false);
         when(technicianRepository.save(oldTechnician)).thenReturn(oldTechnician);
         when(mapper.toDTO(oldTechnician)).thenReturn(response);
 
-        TechnicianResponseDTO result = technicianService.update(1, requestDTO);
+        TechnicianResponseDTO result = technicianService.update(1, update);
 
         assertEquals(1, result.getId());
-        assertEquals(1, candidate.getId());
         assertEquals(Set.of(Profile.TECHNICIAN, Profile.ADMIN), oldTechnician.getProfiles());
+        verify(validator).cpfExists(update, 1);
+        verify(validator).emailExists(update, 1);
         verify(technicianRepository).save(oldTechnician);
     }
 }

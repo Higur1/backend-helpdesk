@@ -3,6 +3,7 @@ package io.github.higur.helpdesk.domain.validator;
 import io.github.higur.helpdesk.domain.Person;
 import io.github.higur.helpdesk.domain.Technician;
 import io.github.higur.helpdesk.domain.Ticket;
+import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianUpdateDTO;
 import io.github.higur.helpdesk.domain.enums.Priority;
 import io.github.higur.helpdesk.domain.enums.Status;
 import io.github.higur.helpdesk.repository.PersonRepository;
@@ -37,88 +38,88 @@ public class TechnicianValidatorTest {
 
     @Test
     void cpfExistsWhenCpfIsNotFoundReturnsFalse() {
-        Technician technician = createTechnician(1);
-        when(personRepository.findByCpf(technician.getCpf())).thenReturn(Optional.empty());
+        TechnicianUpdateDTO data = createUpdateDTO();
+        when(personRepository.findByCpf(data.getCpf())).thenReturn(Optional.empty());
 
-        boolean result = technicianValidator.cpfExists(technician);
+        boolean result = technicianValidator.cpfExists(data, 1);
 
         assertFalse(result);
-        verify(personRepository).findByCpf(technician.getCpf());
+        verify(personRepository).findByCpf(data.getCpf());
     }
 
     @Test
     void cpfExistsWhenCpfBelongsToAnotherPersonReturnsTrue() {
-        Technician technician = createTechnician(1);
+        TechnicianUpdateDTO data = createUpdateDTO();
         Person found = createTechnician(2);
-        when(personRepository.findByCpf(technician.getCpf())).thenReturn(Optional.of(found));
+        when(personRepository.findByCpf(data.getCpf())).thenReturn(Optional.of(found));
 
-        boolean result = technicianValidator.cpfExists(technician);
+        boolean result = technicianValidator.cpfExists(data, 1);
 
         assertTrue(result);
     }
 
     @Test
     void cpfExistsWhenCpfBelongsToSameTechnicianReturnsFalse() {
-        Technician technician = createTechnician(1);
+        TechnicianUpdateDTO data = createUpdateDTO();
         Person found = createTechnician(1);
-        when(personRepository.findByCpf(technician.getCpf())).thenReturn(Optional.of(found));
+        when(personRepository.findByCpf(data.getCpf())).thenReturn(Optional.of(found));
 
-        boolean result = technicianValidator.cpfExists(technician);
+        boolean result = technicianValidator.cpfExists(data, 1);
 
         assertFalse(result);
     }
 
     @Test
     void cpfExistsWhenNewTechnicianCpfIsFoundReturnsTrue() {
-        Technician technician = createTechnician(null);
+        TechnicianUpdateDTO data = createUpdateDTO();
         Person found = createTechnician(2);
-        when(personRepository.findByCpf(technician.getCpf())).thenReturn(Optional.of(found));
+        when(personRepository.findByCpf(data.getCpf())).thenReturn(Optional.of(found));
 
-        boolean result = technicianValidator.cpfExists(technician);
+        boolean result = technicianValidator.cpfExists(data, null);
 
         assertTrue(result);
     }
 
     @Test
     void emailExistsWhenEmailIsNotFoundReturnsFalse() {
-        Technician technician = createTechnician(1);
-        when(personRepository.findByEmail(technician.getEmail())).thenReturn(Optional.empty());
+        TechnicianUpdateDTO data = createUpdateDTO();
+        when(personRepository.findByEmail(data.getEmail())).thenReturn(Optional.empty());
 
-        boolean result = technicianValidator.emailExists(technician);
+        boolean result = technicianValidator.emailExists(data, 1);
 
         assertFalse(result);
-        verify(personRepository).findByEmail(technician.getEmail());
+        verify(personRepository).findByEmail(data.getEmail());
     }
 
     @Test
     void emailExistsWhenEmailBelongsToAnotherPersonReturnsTrue() {
-        Technician technician = createTechnician(1);
+        TechnicianUpdateDTO data = createUpdateDTO();
         Person found = createTechnician(2);
-        when(personRepository.findByEmail(technician.getEmail())).thenReturn(Optional.of(found));
+        when(personRepository.findByEmail(data.getEmail())).thenReturn(Optional.of(found));
 
-        boolean result = technicianValidator.emailExists(technician);
+        boolean result = technicianValidator.emailExists(data, 1);
 
         assertTrue(result);
     }
 
     @Test
     void emailExistsWhenEmailBelongsToSameTechnicianReturnsFalse() {
-        Technician technician = createTechnician(1);
+        TechnicianUpdateDTO data = createUpdateDTO();
         Person found = createTechnician(1);
-        when(personRepository.findByEmail(technician.getEmail())).thenReturn(Optional.of(found));
+        when(personRepository.findByEmail(data.getEmail())).thenReturn(Optional.of(found));
 
-        boolean result = technicianValidator.emailExists(technician);
+        boolean result = technicianValidator.emailExists(data, 1);
 
         assertFalse(result);
     }
 
     @Test
     void emailExistsWhenNewTechnicianEmailIsFoundReturnsTrue() {
-        Technician technician = createTechnician(null);
+        TechnicianUpdateDTO data = createUpdateDTO();
         Person found = createTechnician(2);
-        when(personRepository.findByEmail(technician.getEmail())).thenReturn(Optional.of(found));
+        when(personRepository.findByEmail(data.getEmail())).thenReturn(Optional.of(found));
 
-        boolean result = technicianValidator.emailExists(technician);
+        boolean result = technicianValidator.emailExists(data, null);
 
         assertTrue(result);
     }
@@ -176,6 +177,14 @@ public class TechnicianValidatorTest {
             assertFalse(result);
         }
         verify(technicianRepository).findById(1);
+    }
+
+    private TechnicianUpdateDTO createUpdateDTO() {
+        TechnicianUpdateDTO data = new TechnicianUpdateDTO();
+        data.setName("Technician");
+        data.setCpf("99988877766");
+        data.setEmail("technician@email.com");
+        return data;
     }
 
     private Technician createTechnician(Integer id) {
