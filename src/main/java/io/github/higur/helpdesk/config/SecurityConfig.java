@@ -1,5 +1,6 @@
 package io.github.higur.helpdesk.config;
 
+import io.github.higur.helpdesk.security.AuthRateLimitFilter;
 import io.github.higur.helpdesk.security.JWTAuthenticationFilter;
 import io.github.higur.helpdesk.security.JWTAuthorizationFilter;
 import io.github.higur.helpdesk.security.JWTUtils;
@@ -49,6 +50,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         }
 
         http.cors().and().csrf().disable();
+        http.addFilterBefore(new AuthRateLimitFilter(), JWTAuthenticationFilter.class);
         http.addFilter(new JWTAuthenticationFilter(authenticationManager(), jwtUtils));
         http.addFilter(new JWTAuthorizationFilter(authenticationManager(), jwtUtils, customUserDetailsService));
         if (testProfile) {
