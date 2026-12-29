@@ -1,5 +1,11 @@
 package io.github.higur.helpdesk.resources;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
+
 import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketResponseDTO;
 import io.github.higur.helpdesk.domain.enums.Priority;
@@ -50,6 +56,7 @@ public class TicketResourcesTest {
     void setUp() {
         mockMvc = MockMvcBuilders.standaloneSetup(ticketResources)
                 .setControllerAdvice(new ResourceExceptionHandler())
+                .setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver())
                 .build();
     }
 
@@ -90,22 +97,22 @@ public class TicketResourcesTest {
 
     @Test
     void findAllReturnsTickets() throws Exception {
-        when(ticketService.findAll()).thenReturn(List.of(
+        when(ticketService.findAll(eq(null), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(
                 createResponse(1, "First ticket", Status.OPEN),
                 createResponse(2, "Second ticket", Status.PROCEEDING)
-        ));
+        )));
 
         mockMvc.perform(get("/tickets"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].id").value(1))
-                .andExpect(jsonPath("$[0].title").value("First ticket"))
-                .andExpect(jsonPath("$[0].status").value("OPEN"))
-                .andExpect(jsonPath("$[1].id").value(2))
-                .andExpect(jsonPath("$[1].title").value("Second ticket"))
-                .andExpect(jsonPath("$[1].status").value("PROCEEDING"));
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].id").value(1))
+                .andExpect(jsonPath("$.content[0].title").value("First ticket"))
+                .andExpect(jsonPath("$.content[0].status").value("OPEN"))
+                .andExpect(jsonPath("$.content[1].id").value(2))
+                .andExpect(jsonPath("$.content[1].title").value("Second ticket"))
+                .andExpect(jsonPath("$.content[1].status").value("PROCEEDING"));
 
-        verify(ticketService).findAll();
+        verify(ticketService).findAll(eq(null), any(Pageable.class));
     }
 
     @Test

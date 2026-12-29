@@ -1,5 +1,10 @@
 package io.github.higur.helpdesk.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+
 import io.github.higur.helpdesk.domain.Customer;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerResponseDTO;
@@ -26,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.never;
@@ -183,26 +189,26 @@ public class CustomerServiceTest {
         CustomerResponseDTO firstDto = new CustomerResponseDTO(firstCustomer);
         CustomerResponseDTO secondDto = new CustomerResponseDTO(secondCustomer);
 
-        when(customerRepository.findByActive(true)).thenReturn(List.of(firstCustomer, secondCustomer));
+        when(customerRepository.findByActiveAndNameContainingIgnoreCase(eq(true), eq(""), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(firstCustomer, secondCustomer)));
         when(mapper.toDTO(firstCustomer)).thenReturn(firstDto);
         when(mapper.toDTO(secondCustomer)).thenReturn(secondDto);
 
-        List<CustomerResponseDTO> result = customerService.findAll(true);
+        Page<CustomerResponseDTO> result = customerService.findAll(true, null, PageRequest.of(0, 20));
 
-        assertEquals(2, result.size());
-        assertEquals("Higor", result.get(0).getName());
-        assertEquals("Maria", result.get(1).getName());
-        verify(customerRepository).findByActive(true);
+        assertEquals(2, result.getContent().size());
+        assertEquals("Higor", result.getContent().get(0).getName());
+        assertEquals("Maria", result.getContent().get(1).getName());
+        verify(customerRepository).findByActiveAndNameContainingIgnoreCase(eq(true), eq(""), any(Pageable.class));
     }
 
     @Test
     void findAllWithActiveFalseAsksRepositoryForDeactivated(){
-        when(customerRepository.findByActive(false)).thenReturn(List.of());
+        when(customerRepository.findByActiveAndNameContainingIgnoreCase(eq(false), eq(""), any(Pageable.class))).thenReturn(new PageImpl<>(List.of()));
 
-        List<CustomerResponseDTO> result = customerService.findAll(false);
+        Page<CustomerResponseDTO> result = customerService.findAll(false, null, PageRequest.of(0, 20));
 
         assertTrue(result.isEmpty());
-        verify(customerRepository).findByActive(false);
+        verify(customerRepository).findByActiveAndNameContainingIgnoreCase(eq(false), eq(""), any(Pageable.class));
     }
 
     @Test

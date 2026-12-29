@@ -1,5 +1,10 @@
 package io.github.higur.helpdesk.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+
 import io.github.higur.helpdesk.domain.Customer;
 import io.github.higur.helpdesk.domain.Technician;
 import io.github.higur.helpdesk.domain.Ticket;
@@ -32,6 +37,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -102,16 +109,16 @@ public class TicketServiceTest {
         TicketResponseDTO firstDto = createResponse(1, Status.OPEN);
         TicketResponseDTO secondDto = createResponse(2, Status.PROCEEDING);
 
-        when(ticketRepository.findAll()).thenReturn(List.of(firstTicket, secondTicket));
+        when(ticketRepository.findByTitleContainingIgnoreCase(eq(""), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(firstTicket, secondTicket)));
         when(mapper.toDto(firstTicket)).thenReturn(firstDto);
         when(mapper.toDto(secondTicket)).thenReturn(secondDto);
 
-        List<TicketResponseDTO> result = ticketService.findAll();
+        Page<TicketResponseDTO> result = ticketService.findAll(null, PageRequest.of(0, 20));
 
-        assertEquals(2, result.size());
-        assertEquals(1, result.get(0).getId());
-        assertEquals(2, result.get(1).getId());
-        verify(ticketRepository).findAll();
+        assertEquals(2, result.getContent().size());
+        assertEquals(1, result.getContent().get(0).getId());
+        assertEquals(2, result.getContent().get(1).getId());
+        verify(ticketRepository).findByTitleContainingIgnoreCase(eq(""), any(Pageable.class));
     }
 
     @Test
@@ -357,14 +364,14 @@ public class TicketServiceTest {
         Ticket ticket = createTicket(1, Status.OPEN);
         TicketResponseDTO expected = createResponse(1, Status.OPEN);
         when(authenticatedPersonService.current()).thenReturn(customer);
-        when(ticketRepository.findByCustomerId(1)).thenReturn(List.of(ticket));
+        when(ticketRepository.findByCustomerIdAndTitleContainingIgnoreCase(eq(1), eq(""), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(ticket)));
         when(mapper.toDto(ticket)).thenReturn(expected);
 
-        List<TicketResponseDTO> result = ticketService.findAll();
+        Page<TicketResponseDTO> result = ticketService.findAll(null, PageRequest.of(0, 20));
 
-        assertEquals(1, result.size());
-        verify(ticketRepository).findByCustomerId(1);
-        verify(ticketRepository, never()).findAll();
+        assertEquals(1, result.getContent().size());
+        verify(ticketRepository).findByCustomerIdAndTitleContainingIgnoreCase(eq(1), eq(""), any(Pageable.class));
+        verify(ticketRepository, never()).findByTitleContainingIgnoreCase(anyString(), any(Pageable.class));
     }
 
     @Test

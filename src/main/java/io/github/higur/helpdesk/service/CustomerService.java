@@ -14,6 +14,8 @@ import io.github.higur.helpdesk.repository.CustomerRepository;
 import io.github.higur.helpdesk.service.exceptions.DataIntegrityViolationException;
 import io.github.higur.helpdesk.service.exceptions.ObjectNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -46,9 +48,8 @@ public class CustomerService {
         );
     }
 
-    @Cacheable(value = "customers", key = "#active")
-    public List<CustomerResponseDTO> findAll(boolean active) {
-        return customerRepository.findByActive(active).stream().map(mapper::toDTO).collect(Collectors.toList());
+    public Page<CustomerResponseDTO> findAll(boolean active, String search, Pageable pageable) {
+        return customerRepository.findByActiveAndNameContainingIgnoreCase(active, search == null ? "" : search, pageable).map(mapper::toDTO);
     }
 
     @CacheEvict(value = "customers", allEntries = true)

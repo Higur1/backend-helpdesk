@@ -1,5 +1,11 @@
 package io.github.higur.helpdesk.resources;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
+
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerResponseDTO;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerUpdateDTO;
@@ -55,6 +61,7 @@ public class CustomerResourcesTest {
     void setUp() {
         mockMvc = MockMvcBuilders.standaloneSetup(customerResources)
                 .setControllerAdvice(new ResourceExceptionHandler())
+                .setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver())
                 .build();
     }
 
@@ -91,34 +98,34 @@ public class CustomerResourcesTest {
 
     @Test
     void findAllReturnsCustomers() throws Exception {
-        when(customerService.findAll(true)).thenReturn(List.of(
+        when(customerService.findAll(eq(true), eq(null), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(
                 createResponse(1, "Customer"),
                 createResponse(2, "Maria")
-        ));
+        )));
 
         mockMvc.perform(get("/customers"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].id").value(1))
-                .andExpect(jsonPath("$[0].name").value("Customer"))
-                .andExpect(jsonPath("$[1].id").value(2))
-                .andExpect(jsonPath("$[1].name").value("Maria"));
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].id").value(1))
+                .andExpect(jsonPath("$.content[0].name").value("Customer"))
+                .andExpect(jsonPath("$.content[1].id").value(2))
+                .andExpect(jsonPath("$.content[1].name").value("Maria"));
 
-        verify(customerService).findAll(true);
+        verify(customerService).findAll(eq(true), eq(null), any(Pageable.class));
     }
 
     @Test
     void findAllWithActiveFalseReturnsDeactivated() throws Exception {
-        when(customerService.findAll(false)).thenReturn(List.of(
+        when(customerService.findAll(eq(false), eq(null), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(
                 createResponse(3, "Deactivated")
-        ));
+        )));
 
         mockMvc.perform(get("/customers").param("active", "false"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].id").value(3));
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(3));
 
-        verify(customerService).findAll(false);
+        verify(customerService).findAll(eq(false), eq(null), any(Pageable.class));
     }
 
     @Test

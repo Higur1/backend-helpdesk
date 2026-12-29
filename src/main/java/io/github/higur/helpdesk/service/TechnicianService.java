@@ -15,6 +15,8 @@ import io.github.higur.helpdesk.repository.TechnicianRepository;
 import io.github.higur.helpdesk.service.exceptions.DataIntegrityViolationException;
 import io.github.higur.helpdesk.service.exceptions.ObjectNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -48,13 +50,8 @@ public class TechnicianService {
         );
     }
 
-    @Cacheable(value = "technicians", key = "#active")
-    public List<TechnicianResponseDTO> findAll(boolean active) {
-        return technicianRepository
-                .findByActive(active)
-                .stream()
-                .map(mapper::toDTO)
-                .collect(Collectors.toList());
+    public Page<TechnicianResponseDTO> findAll(boolean active, String search, Pageable pageable) {
+        return technicianRepository.findByActiveAndNameContainingIgnoreCase(active, search == null ? "" : search, pageable).map(mapper::toDTO);
     }
 
     public List<TechnicianSummaryDTO> findAllSummary() {
