@@ -110,7 +110,8 @@ public class JWTAuthorizationFilterTest {
                 1,
                 "higor@email.com",
                 "encoded-password",
-                Collections.singleton(Profile.TECHNICIAN)
+                Collections.singleton(Profile.TECHNICIAN),
+                true
         );
 
         when(jwtUtils.validToken("valid-token")).thenReturn(true);
