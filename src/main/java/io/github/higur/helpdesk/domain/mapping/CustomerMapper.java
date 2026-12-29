@@ -25,8 +25,7 @@ public class CustomerMapper {
                 customerRequestDTO.getName(),
                 customerRequestDTO.getCpf(),
                 customerRequestDTO.getEmail(),
-                customerRequestDTO.getPassword(),
-                customerRequestDTO.getProfiles()
+                customerRequestDTO.getPassword()
         );
     }
 

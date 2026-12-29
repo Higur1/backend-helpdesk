@@ -96,6 +96,20 @@ public class TechnicianServiceTest {
     }
 
     @Test
+    void saveWithCustomerProfileThrowsDataIntegrityViolationException() {
+        TechnicianRequestDTO request = createRequest();
+        request.addProfile(Profile.CUSTOMER);
+
+        DataIntegrityViolationException exception = assertThrows(
+                DataIntegrityViolationException.class,
+                () -> technicianService.save(request)
+        );
+
+        assertEquals("Technician cannot have CUSTOMER profile", exception.getMessage());
+        verify(technicianRepository, never()).save(any());
+    }
+
+    @Test
     void saveWithDuplicatedCpfThrowsDataIntegrityViolationException() {
         assertSaveConflict(true, false, "Already exists: CPF");
     }

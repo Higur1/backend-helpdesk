@@ -209,7 +209,6 @@ public class CustomerServiceTest {
     void updateKeepsPasswordUnchanged(){
         Customer oldCustomer = createCustomer(1);
         CustomerUpdateDTO updateDTO = createCustomerUpdateDTO();
-        updateDTO.addProfile(Profile.CUSTOMER);
         CustomerResponseDTO response = new CustomerResponseDTO(oldCustomer);
 
         when(customerRepository.findById(1)).thenReturn(Optional.of(oldCustomer));
@@ -247,7 +246,6 @@ public class CustomerServiceTest {
         Customer oldCustomer = createCustomer(1);
         CustomerUpdateDTO updateDTO = createCustomerUpdateDTO();
         updateDTO.setName("Higor Hungria");
-        updateDTO.addProfile(Profile.CUSTOMER);
         CustomerResponseDTO response = new CustomerResponseDTO(oldCustomer);
 
         when(customerRepository.findById(1)).thenReturn(Optional.of(oldCustomer));
@@ -270,7 +268,6 @@ public class CustomerServiceTest {
         CustomerUpdateDTO updateDTO = createCustomerUpdateDTO();
         updateDTO.setCpf("99988877766");
         updateDTO.setEmail("maria@email.com");
-        updateDTO.addProfile(Profile.CUSTOMER);
         CustomerResponseDTO response = new CustomerResponseDTO(oldCustomer);
 
         when(customerRepository.findById(1)).thenReturn(Optional.of(oldCustomer));
@@ -307,12 +304,10 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void updateChangingOnlyEmailChecksWithSameIdAndSavesNewProfiles(){
+    void updateChangingOnlyEmailChecksWithSameIdAndKeepsOnlyCustomerProfile(){
         Customer oldCustomer = createCustomer(1);
         CustomerUpdateDTO updateDTO = createCustomerUpdateDTO();
         updateDTO.setEmail("higor.hungria@email.com");
-        updateDTO.addProfile(Profile.CUSTOMER);
-        updateDTO.addProfile(Profile.ADMIN);
         CustomerResponseDTO response = new CustomerResponseDTO(oldCustomer);
 
         when(customerRepository.findById(1)).thenReturn(Optional.of(oldCustomer));
@@ -324,7 +319,7 @@ public class CustomerServiceTest {
         CustomerResponseDTO result = customerService.update(1, updateDTO);
 
         assertEquals(1, result.getId());
-        assertEquals(Set.of(Profile.CUSTOMER, Profile.ADMIN), oldCustomer.getProfiles());
+        assertEquals(Set.of(Profile.CUSTOMER), oldCustomer.getProfiles());
         verify(validation).cpfExists(updateDTO, 1);
         verify(validation).emailExists(updateDTO, 1);
         verify(customerRepository).save(oldCustomer);

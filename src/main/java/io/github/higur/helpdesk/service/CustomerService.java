@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -60,7 +61,7 @@ public class CustomerService {
 
         validateConflictsIfChanged(oldCustomer, customerUpdateDTO);
 
-        oldCustomer.setProfiles(customerUpdateDTO.getProfiles().stream().map(Profile::toEnum).collect(Collectors.toSet()));
+        oldCustomer.setProfiles(Set.of(Profile.CUSTOMER));
 
         mapper.updateFromDTO(oldCustomer, customerUpdateDTO);
 
