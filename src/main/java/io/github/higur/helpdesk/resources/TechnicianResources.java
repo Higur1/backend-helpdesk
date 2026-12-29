@@ -1,5 +1,7 @@
 package io.github.higur.helpdesk.resources;
 
+import io.github.higur.helpdesk.domain.dtos.authDTO.CorrectCpfDTO;
+
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianResponseDTO;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianSummaryDTO;
@@ -61,6 +63,12 @@ public class TechnicianResources {
     @PutMapping(value = "/{id}")
     public ResponseEntity<TechnicianResponseDTO> update(@PathVariable Integer id, @Valid @RequestBody TechnicianUpdateDTO technicianUpdateDTO) {
         return ResponseEntity.ok().body(technicianService.update(id, technicianUpdateDTO));
+    }
+
+    @PatchMapping(value = "/{id}/cpf")
+    public ResponseEntity<Void> correctCpf(@PathVariable Integer id, @Valid @RequestBody CorrectCpfDTO dto) {
+        technicianService.correctCpf(id, dto.getCpf());
+        return ResponseEntity.noContent().build();
     }
 
     @PatchMapping(value = "/{id}/reactivate")

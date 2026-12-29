@@ -171,7 +171,7 @@ public class TechnicianResourcesTest {
         ArgumentCaptor<TechnicianUpdateDTO> captor = ArgumentCaptor.forClass(TechnicianUpdateDTO.class);
         verify(technicianService).update(eq(1), captor.capture());
         assertEquals("Technician", captor.getValue().getName());
-        assertEquals("606.884.650-48", captor.getValue().getCpf());
+        assertEquals(null, captor.getValue().getCpf());
         assertEquals(null, captor.getValue().getEmail());
     }
 
@@ -182,7 +182,7 @@ public class TechnicianResourcesTest {
                         .content(invalidUpdateJson()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.errors.length()").value(2));
+                .andExpect(jsonPath("$.errors.length()").value(1));
 
         verify(technicianService, never()).update(any(), any());
     }

@@ -225,15 +225,7 @@ public class TechnicianServiceTest {
     }
 
     @Test
-    void updateChangingCpfToExistingOneThrowsDataIntegrityViolationException() {
-        TechnicianUpdateDTO update = createUpdate();
-        update.setCpf("99988877766");
-
-        assertUpdateConflict(update, true, false, "Already exists: CPF");
-    }
-
-    @Test
-    void updateWithoutChangingCpfSkipsConflictCheckAndSaves() {
+    void updateChangesNameAndSaves() {
         Technician oldTechnician = createTechnician(1);
         TechnicianUpdateDTO update = createUpdate();
         update.setName("Higor Amaral");
@@ -254,28 +246,6 @@ public class TechnicianServiceTest {
         verify(technicianRepository).save(oldTechnician);
     }
 
-    @Test
-    void updateChangingCpfToAvailableValueChecksConflictsAndSaves() {
-        Technician oldTechnician = createTechnician(1);
-        TechnicianUpdateDTO update = createUpdate();
-        update.setCpf("99988877766");
-                update.addProfile(Profile.TECHNICIAN);
-        TechnicianResponseDTO expected = new TechnicianResponseDTO(oldTechnician);
-
-        when(technicianRepository.findById(1)).thenReturn(Optional.of(oldTechnician));
-        when(validator.cpfExists(update, 1)).thenReturn(false);
-        when(technicianRepository.save(oldTechnician)).thenReturn(oldTechnician);
-        when(mapper.toDTO(oldTechnician)).thenReturn(expected);
-
-        TechnicianResponseDTO result = technicianService.update(1, update);
-
-        assertEquals(1, result.getId());
-        assertEquals(Set.of(Profile.TECHNICIAN), oldTechnician.getProfiles());
-        verify(validator).cpfExists(update, 1);
-        verify(mapper).updateFromDTO(oldTechnician, update);
-        verify(technicianRepository).save(oldTechnician);
-    }
-
     private TechnicianRequestDTO createRequest() {
         TechnicianRequestDTO request = new TechnicianRequestDTO();
         request.setName("Higor");
@@ -288,7 +258,6 @@ public class TechnicianServiceTest {
     private TechnicianUpdateDTO createUpdate() {
         TechnicianUpdateDTO update = new TechnicianUpdateDTO();
         update.setName("Higor");
-        update.setCpf("11122233344");
                 return update;
     }
 
@@ -313,44 +282,6 @@ public class TechnicianServiceTest {
         verify(technicianRepository, never()).save(any());
     }
 
-    private void assertUpdateConflict(TechnicianUpdateDTO update, boolean cpfExists, boolean emailExists, String expectedMessage) {
-        Technician oldTechnician = createTechnician(1);
-
-        when(technicianRepository.findById(1)).thenReturn(Optional.of(oldTechnician));
-        when(validator.cpfExists(update, 1)).thenReturn(cpfExists);
-
-        DataIntegrityViolationException exception = assertThrows(
-                DataIntegrityViolationException.class,
-                () -> technicianService.update(1, update)
-        );
-
-        assertEquals(expectedMessage, exception.getMessage());
-        verify(technicianRepository, never()).save(any());
-        verify(mapper, never()).updateFromDTO(any(), any());
-    }
-
-    @Test
-    void updateChangingOnlyCpfChecksWithSameIdAndSavesNewProfiles() {
-        Technician oldTechnician = createTechnician(1);
-        TechnicianUpdateDTO update = createUpdate();
-        update.setCpf("99988877766");
-        update.addProfile(Profile.TECHNICIAN);
-        update.addProfile(Profile.ADMIN);
-        TechnicianResponseDTO response = new TechnicianResponseDTO(oldTechnician);
-
-        when(technicianRepository.findById(1)).thenReturn(Optional.of(oldTechnician));
-        when(validator.cpfExists(update, 1)).thenReturn(false);
-        when(technicianRepository.save(oldTechnician)).thenReturn(oldTechnician);
-        when(mapper.toDTO(oldTechnician)).thenReturn(response);
-
-        TechnicianResponseDTO result = technicianService.update(1, update);
-
-        assertEquals(1, result.getId());
-        assertEquals(Set.of(Profile.TECHNICIAN, Profile.ADMIN), oldTechnician.getProfiles());
-        verify(validator).cpfExists(update, 1);
-        verify(technicianRepository).save(oldTechnician);
-    }
-
     @Test
     void reactivateSetsActiveTrueAndSaves(){
         Technician technician = createTechnician(1);
@@ -361,5 +292,34 @@ public class TechnicianServiceTest {
 
         assertTrue(technician.getActive());
         verify(technicianRepository).save(technician);
+    }
+
+    @Test
+    void correctCpfChangesCpfAndSaves(){
+        Technician technician = createTechnician(1);
+        when(technicianRepository.findById(1)).thenReturn(Optional.of(technician));
+        when(technicianRepository.findByCpf("99988877766")).thenReturn(Optional.empty());
+
+        technicianService.correctCpf(1, "99988877766");
+
+        assertEquals("99988877766", technician.getCpf());
+        verify(technicianRepository).save(technician);
+    }
+
+    @Test
+    void correctCpfToExistingOneThrows(){
+        Technician technician = createTechnician(1);
+        Technician other = createTechnician(2);
+        other.setCpf("99988877766");
+        when(technicianRepository.findById(1)).thenReturn(Optional.of(technician));
+        when(technicianRepository.findByCpf("99988877766")).thenReturn(Optional.of(other));
+
+        DataIntegrityViolationException exception = assertThrows(
+                DataIntegrityViolationException.class,
+                () -> technicianService.correctCpf(1, "99988877766")
+        );
+
+        assertEquals("Already exists: CPF", exception.getMessage());
+        verify(technicianRepository, never()).save(any());
     }
 }

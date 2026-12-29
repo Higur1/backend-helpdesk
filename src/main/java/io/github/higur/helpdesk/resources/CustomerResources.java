@@ -1,5 +1,6 @@
 package io.github.higur.helpdesk.resources;
 
+import io.github.higur.helpdesk.domain.dtos.authDTO.CorrectCpfDTO;
 import io.github.higur.helpdesk.domain.dtos.authDTO.InviteCustomerDTO;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerResponseDTO;
@@ -64,6 +65,13 @@ public class CustomerResources {
     @PutMapping("/{id}")
     public ResponseEntity<CustomerResponseDTO> update(@PathVariable Integer id, @Valid @RequestBody CustomerUpdateDTO customerUpdateDTO) {
         return ResponseEntity.ok().body(customerService.update(id, customerUpdateDTO));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/{id}/cpf")
+    public ResponseEntity<Void> correctCpf(@PathVariable Integer id, @Valid @RequestBody CorrectCpfDTO dto) {
+        customerService.correctCpf(id, dto.getCpf());
+        return ResponseEntity.noContent().build();
     }
 
     @PreAuthorize("hasRole('ADMIN')")

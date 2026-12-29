@@ -59,8 +59,6 @@ public class CustomerService {
         Customer oldCustomer = customerRepository.findById(id)
                 .orElseThrow(() -> new ObjectNotFoundException("Object Not Found!"));
 
-        validateConflictsIfChanged(oldCustomer, customerUpdateDTO);
-
         oldCustomer.setProfiles(Set.of(Profile.CUSTOMER));
 
         mapper.updateFromDTO(oldCustomer, customerUpdateDTO);
@@ -68,17 +66,16 @@ public class CustomerService {
         return mapper.toDTO(customerRepository.save(oldCustomer));
     }
 
-    private void validateConflictsIfChanged(Customer oldCustomer, CustomerUpdateDTO customerUpdateDTO) {
-        boolean cpfChanged = !oldCustomer.getCpf().equals(customerUpdateDTO.getCpf());
 
-        if (cpfChanged) {
-            List<String> conflicts = collectConflicts(customerUpdateDTO, oldCustomer.getId());
-            if (!conflicts.isEmpty()) {
-                throw new DataIntegrityViolationException(
-                        "Already exists: " + String.join(" and ", conflicts)
-                );
-            }
+    public void correctCpf(Integer id, String cpf) {
+        Customer customer = customerRepository.findById(id)
+                .orElseThrow(() -> new ObjectNotFoundException("Object Not Found!"));
+        if (!customer.getCpf().equals(cpf)
+                && customerRepository.findByCpf(cpf).isPresent()) {
+            throw new DataIntegrityViolationException("Already exists: CPF");
         }
+        customer.setCpf(cpf);
+        customerRepository.save(customer);
     }
 
     public void reactivate(Integer id) {
@@ -99,7 +96,7 @@ public class CustomerService {
 
     private List<String> collectConflicts(PersonIdentity data, Integer id) {
         return Stream.of(
-                validator.cpfExists(data, id) ? "CPF" : null,
+                data.getCpf() != null && validator.cpfExists(data, id) ? "CPF" : null,
                 data.getEmail() != null && validator.emailExists(data, id) ? "EMAIL" : null
         ).filter(Objects::nonNull).collect(Collectors.toList());
     }
