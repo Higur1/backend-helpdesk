@@ -18,6 +18,7 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Objects;
@@ -51,6 +52,7 @@ public class CustomerService {
     }
 
     @CacheEvict(value = "customers", allEntries = true)
+    @Transactional
     public CustomerResponseDTO save(CustomerRequestDTO customerRequestDTO) {
         List<String> conflicts = collectConflicts(customerRequestDTO, null);
         if (!conflicts.isEmpty()){
