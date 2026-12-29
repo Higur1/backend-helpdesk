@@ -1,5 +1,7 @@
 package io.github.higur.helpdesk.service;
 
+import io.github.higur.helpdesk.domain.IdentityNormalizer;
+
 import io.github.higur.helpdesk.domain.Customer;
 import io.github.higur.helpdesk.domain.dtos.PersonIdentity;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerRequestDTO;
@@ -76,7 +78,7 @@ public class CustomerService {
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new ObjectNotFoundException("Object Not Found!"));
         if (!customer.getCpf().equals(cpf)
-                && customerRepository.findByCpf(cpf).isPresent()) {
+                && customerRepository.findByCpf(IdentityNormalizer.cpf(cpf)).isPresent()) {
             throw new DataIntegrityViolationException("Already exists: CPF");
         }
         customer.setCpf(cpf);

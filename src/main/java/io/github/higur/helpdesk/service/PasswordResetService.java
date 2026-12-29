@@ -1,5 +1,7 @@
 package io.github.higur.helpdesk.service;
 
+import io.github.higur.helpdesk.domain.IdentityNormalizer;
+
 import io.github.higur.helpdesk.domain.PasswordResetToken;
 import io.github.higur.helpdesk.domain.Person;
 import io.github.higur.helpdesk.repository.PasswordResetTokenRepository;
@@ -38,7 +40,8 @@ public class PasswordResetService {
 
     @Transactional
     public void requestReset(String email) {
-        personRepository.findByEmail(email).ifPresent(person -> {
+        email = IdentityNormalizer.email(email);
+        personRepository.findByEmail(IdentityNormalizer.email(email)).ifPresent(person -> {
             if (!person.getActive()) {
                 return;
             }

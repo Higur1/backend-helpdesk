@@ -1,5 +1,7 @@
 package io.github.higur.helpdesk.security.service;
 
+import io.github.higur.helpdesk.domain.IdentityNormalizer;
+
 import io.github.higur.helpdesk.domain.Person;
 import io.github.higur.helpdesk.domain.enums.Profile;
 import io.github.higur.helpdesk.repository.PersonRepository;
@@ -18,7 +20,7 @@ public class AuthenticatedPersonService {
     public Person current() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
-        return personRepository.findByEmail(email)
+        return personRepository.findByEmail(IdentityNormalizer.email(email))
                 .orElseThrow(() -> new ObjectNotFoundException("User Not Found!"));
     }
 

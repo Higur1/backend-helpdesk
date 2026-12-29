@@ -1,5 +1,7 @@
 package io.github.higur.helpdesk.service;
 
+import io.github.higur.helpdesk.domain.IdentityNormalizer;
+
 import io.github.higur.helpdesk.domain.EmailChangeToken;
 import io.github.higur.helpdesk.domain.Person;
 import io.github.higur.helpdesk.repository.EmailChangeTokenRepository;
@@ -38,11 +40,12 @@ public class EmailChangeService {
 
     @Transactional
     public void requestChange(String newEmail) {
+        newEmail = IdentityNormalizer.email(newEmail);
         Person person = authenticatedPersonService.current();
         if (person.getEmail().equals(newEmail)) {
             throw new DataIntegrityViolationException("New email is the same as the current one");
         }
-        if (personRepository.findByEmail(newEmail).isPresent()) {
+        if (personRepository.findByEmail(IdentityNormalizer.email(newEmail)).isPresent()) {
             throw new DataIntegrityViolationException("Email already registered");
         }
         invalidateOpenTokens(person);
@@ -71,7 +74,7 @@ public class EmailChangeService {
         if (!person.getActive()) {
             throw new DataIntegrityViolationException("Invalid or expired token");
         }
-        if (personRepository.findByEmail(changeToken.getNewEmail()).isPresent()) {
+        if (personRepository.findByEmail(IdentityNormalizer.email(changeToken.getNewEmail())).isPresent()) {
             throw new DataIntegrityViolationException("Email already registered");
         }
         person.setEmail(changeToken.getNewEmail());
