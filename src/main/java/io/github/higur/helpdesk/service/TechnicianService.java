@@ -13,6 +13,8 @@ import io.github.higur.helpdesk.repository.TechnicianRepository;
 import io.github.higur.helpdesk.service.exceptions.DataIntegrityViolationException;
 import io.github.higur.helpdesk.service.exceptions.ObjectNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -43,6 +45,7 @@ public class TechnicianService {
         );
     }
 
+    @Cacheable(value = "technicians", key = "#active")
     public List<TechnicianResponseDTO> findAll(boolean active) {
         return technicianRepository
                 .findByActive(active)
@@ -57,6 +60,7 @@ public class TechnicianService {
                 .collect(Collectors.toList());
     }
 
+    @CacheEvict(value = "technicians", allEntries = true)
     public TechnicianResponseDTO save(TechnicianRequestDTO technicianRequestDTO) {
         validateProfiles(technicianRequestDTO.getProfiles());
         List<String> conflicts = collectConflicts(technicianRequestDTO, null);
@@ -68,6 +72,7 @@ public class TechnicianService {
         return mapper.toDTO(technicianRepository.save(technician));
     }
 
+    @CacheEvict(value = "technicians", allEntries = true)
     public TechnicianResponseDTO update(Integer id, TechnicianUpdateDTO technicianUpdateDTO) {
         Technician oldTechnician = technicianRepository.findById(id)
                 .orElseThrow(() -> new ObjectNotFoundException("Object Not Found!"));
@@ -81,6 +86,7 @@ public class TechnicianService {
         return mapper.toDTO(technicianRepository.save(oldTechnician));
     }
 
+    @CacheEvict(value = "technicians", allEntries = true)
     public void correctCpf(Integer id, String cpf) {
         Technician technician = technicianRepository.findById(id)
                 .orElseThrow(() -> new ObjectNotFoundException("Object Not Found!"));
@@ -92,6 +98,7 @@ public class TechnicianService {
         technicianRepository.save(technician);
     }
 
+    @CacheEvict(value = "technicians", allEntries = true)
     public void reactivate(Integer id) {
         Technician technician = technicianRepository.findById(id)
                 .orElseThrow(() -> new ObjectNotFoundException("Object Not Found!"));
@@ -99,6 +106,7 @@ public class TechnicianService {
         technicianRepository.save(technician);
     }
 
+    @CacheEvict(value = "technicians", allEntries = true)
     public void delete(Integer id) {
         Technician technician = technicianRepository.findById(id).orElseThrow(() -> new ObjectNotFoundException("Object Not Found"));
         if (validator.haveATicketOpenOrProceeding(technician)){

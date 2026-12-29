@@ -12,6 +12,8 @@ import io.github.higur.helpdesk.repository.CustomerRepository;
 import io.github.higur.helpdesk.service.exceptions.DataIntegrityViolationException;
 import io.github.higur.helpdesk.service.exceptions.ObjectNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -41,10 +43,12 @@ public class CustomerService {
         );
     }
 
+    @Cacheable(value = "customers", key = "#active")
     public List<CustomerResponseDTO> findAll(boolean active) {
         return customerRepository.findByActive(active).stream().map(mapper::toDTO).collect(Collectors.toList());
     }
 
+    @CacheEvict(value = "customers", allEntries = true)
     public CustomerResponseDTO save(CustomerRequestDTO customerRequestDTO) {
         List<String> conflicts = collectConflicts(customerRequestDTO, null);
         if (!conflicts.isEmpty()){
@@ -55,6 +59,7 @@ public class CustomerService {
         return mapper.toDTO(customerRepository.save(customer));
     }
 
+    @CacheEvict(value = "customers", allEntries = true)
     public CustomerResponseDTO update(Integer id, CustomerUpdateDTO customerUpdateDTO) {
         Customer oldCustomer = customerRepository.findById(id)
                 .orElseThrow(() -> new ObjectNotFoundException("Object Not Found!"));
@@ -66,7 +71,7 @@ public class CustomerService {
         return mapper.toDTO(customerRepository.save(oldCustomer));
     }
 
-
+    @CacheEvict(value = "customers", allEntries = true)
     public void correctCpf(Integer id, String cpf) {
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new ObjectNotFoundException("Object Not Found!"));
@@ -78,6 +83,7 @@ public class CustomerService {
         customerRepository.save(customer);
     }
 
+    @CacheEvict(value = "customers", allEntries = true)
     public void reactivate(Integer id) {
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new ObjectNotFoundException("Object Not Found!"));
@@ -85,6 +91,7 @@ public class CustomerService {
         customerRepository.save(customer);
     }
 
+    @CacheEvict(value = "customers", allEntries = true)
     public void delete(Integer id) {
         Customer customer = customerRepository.findById(id).orElseThrow(() -> new ObjectNotFoundException("Object Not Found!"));
         if (validator.haveATicketOpenOrProceeding(customer)) {
