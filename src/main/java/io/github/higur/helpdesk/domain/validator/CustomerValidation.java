@@ -1,6 +1,7 @@
 package io.github.higur.helpdesk.domain.validator;
 
 import io.github.higur.helpdesk.domain.Customer;
+import io.github.higur.helpdesk.domain.dtos.PersonIdentity;
 import io.github.higur.helpdesk.domain.enums.Status;
 import io.github.higur.helpdesk.repository.CustomerRepository;
 import io.github.higur.helpdesk.repository.PersonRepository;
@@ -16,17 +17,17 @@ public class CustomerValidation {
     @Autowired
     private CustomerRepository customerRepository;
 
-    public boolean cpfExists(Customer customer) {
+    public boolean cpfExists(PersonIdentity personIdentity, Integer id) {
         return personRepository
-                .findByCpf(customer.getCpf())
-                .filter(found -> customer.getId() == null || !customer.getId().equals(found.getId()))
+                .findByCpf(personIdentity.getCpf())
+                .filter(found -> id == null || !id.equals(found.getId()))
                 .isPresent();
     }
 
-    public boolean emailExists(Customer customer) {
+    public boolean emailExists(PersonIdentity data, Integer id) {
         return personRepository
-                .findByEmail(customer.getEmail())
-                .filter(found -> customer.getId() == null || !customer.getId().equals(found.getId()))
+                .findByEmail(data.getEmail())
+                .filter(found -> id == null || !id.equals(found.getId()))
                 .isPresent();
     }
 

@@ -3,6 +3,7 @@ package io.github.higur.helpdesk.service;
 import io.github.higur.helpdesk.domain.Customer;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerResponseDTO;
+import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerUpdateDTO;
 import io.github.higur.helpdesk.domain.enums.Profile;
 import io.github.higur.helpdesk.domain.mapping.CustomerMapper;
 import io.github.higur.helpdesk.domain.validator.CustomerValidation;
@@ -82,10 +83,10 @@ public class CustomerServiceTest {
         Customer savedCustomer = createCustomer(1);
         CustomerResponseDTO response = new CustomerResponseDTO(savedCustomer);
 
+        when(validation.cpfExists(request, null)).thenReturn(false);
+        when(validation.emailExists(request, null)).thenReturn(false);
         when(passwordEncoder.encode("raw-password")).thenReturn("encoded-password");
         when(mapper.toEntity(request)).thenReturn(customer);
-        when(validation.cpfExists(customer)).thenReturn(false);
-        when(validation.emailExists(customer)).thenReturn(false);
         when(customerRepository.save(customer)).thenReturn(savedCustomer);
         when(mapper.toDTO(savedCustomer)).thenReturn(response);
 
@@ -157,12 +158,12 @@ public class CustomerServiceTest {
 
     @Test
     void updateWithNonExistingIdThrowsObjectNotFoundException(){
-        CustomerRequestDTO requestDTO = createCustomerRequestDTO();
+        CustomerUpdateDTO updateDTO = createCustomerUpdateDTO();
         when(customerRepository.findById(99)).thenReturn(Optional.empty());
 
         ObjectNotFoundException exception = assertThrows(
                 ObjectNotFoundException.class,
-                () -> customerService.update(99, requestDTO)
+                () -> customerService.update(99, updateDTO)
         );
 
         assertEquals("Object Not Found!", exception.getMessage());
@@ -194,135 +195,99 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void updateWithSamePasswordKeepsOldPasswordWithoutEncoding(){
+    void updateKeepsPasswordUnchanged(){
         Customer oldCustomer = createCustomer(1);
-        CustomerRequestDTO requestDTO = createCustomerRequestDTO();
-
-        requestDTO.setPassword("encoded-password");
-        requestDTO.addProfile(Profile.CUSTOMER);
+        CustomerUpdateDTO updateDTO = createCustomerUpdateDTO();
+        updateDTO.addProfile(Profile.CUSTOMER);
         CustomerResponseDTO response = new CustomerResponseDTO(oldCustomer);
 
         when(customerRepository.findById(1)).thenReturn(Optional.of(oldCustomer));
         when(customerRepository.save(oldCustomer)).thenReturn(oldCustomer);
         when(mapper.toDTO(oldCustomer)).thenReturn(response);
 
-        CustomerResponseDTO result = customerService.update(1, requestDTO);
+        CustomerResponseDTO result = customerService.update(1, updateDTO);
 
         assertEquals(1, result.getId());
         assertEquals("encoded-password", oldCustomer.getPassword());
         assertEquals(Set.of(Profile.CUSTOMER), oldCustomer.getProfiles());
-        verify(mapper).updateFromDTO(oldCustomer, requestDTO);
-        verify(customerRepository).save(oldCustomer);
-    }
-
-    @Test
-    void updateWithDifferentPasswordEncodedNewPassword(){
-        Customer oldCustomer = createCustomer(1);
-        CustomerRequestDTO requestDTO = createCustomerRequestDTO();
-        requestDTO.setPassword("new-raw-password");
-        requestDTO.addProfile(Profile.CUSTOMER);
-        CustomerResponseDTO response = new CustomerResponseDTO(oldCustomer);
-
-        when(customerRepository.findById(1)).thenReturn(Optional.of(oldCustomer));
-        when(passwordEncoder.encode("new-raw-password")).thenReturn("new-encoded-password");
-        when(customerRepository.save(oldCustomer)).thenReturn(oldCustomer);
-        when(mapper.toDTO(oldCustomer)).thenReturn(response);
-
-        CustomerResponseDTO result = customerService.update(1, requestDTO);
-
-        assertEquals(1, result.getId());
-        assertEquals("new-encoded-password", oldCustomer.getPassword());
-        assertEquals(Set.of(Profile.CUSTOMER), oldCustomer.getProfiles());
-        verify(passwordEncoder).encode("new-raw-password");
-        verify(mapper).updateFromDTO(oldCustomer, requestDTO);
+        verifyNoInteractions(passwordEncoder);
+        verify(mapper).updateFromDTO(oldCustomer, updateDTO);
         verify(customerRepository).save(oldCustomer);
     }
 
     @Test
     void updateChangingEmailToExistingOneThrowsDataIntegrityViolationException(){
-        CustomerRequestDTO customerRequestDTO = createCustomerRequestDTO();
-        customerRequestDTO.setPassword("encoded-password");
-        customerRequestDTO.setEmail("maria@email.com");
+        CustomerUpdateDTO updateDTO = createCustomerUpdateDTO();
+        updateDTO.setEmail("maria@email.com");
 
-        assertUpdateConflict(customerRequestDTO, false, true, "Already exists: EMAIL");
+        assertUpdateConflict(updateDTO, false, true, "Already exists: EMAIL");
     }
 
     @Test
     void updateChangingCpfToExistingOneThrowsDataIntegrityViolationException(){
-        CustomerRequestDTO customerRequestDTO = createCustomerRequestDTO();
-        customerRequestDTO.setPassword("encoded-password");
-        customerRequestDTO.setCpf("99988877766");
+        CustomerUpdateDTO updateDTO = createCustomerUpdateDTO();
+        updateDTO.setCpf("99988877766");
 
-        assertUpdateConflict(customerRequestDTO, true, false, "Already exists: CPF");
+        assertUpdateConflict(updateDTO, true, false, "Already exists: CPF");
     }
 
     @Test
     void updateWithoutChangingEmailOrCpfSkipsConflictCheckAndSaves(){
         Customer oldCustomer = createCustomer(1);
-        CustomerRequestDTO requestDTO = createCustomerRequestDTO();
-        requestDTO.setName("Higor Hungria");
-        requestDTO.setPassword("encoded-password");
-        requestDTO.addProfile(Profile.CUSTOMER);
+        CustomerUpdateDTO updateDTO = createCustomerUpdateDTO();
+        updateDTO.setName("Higor Hungria");
+        updateDTO.addProfile(Profile.CUSTOMER);
         CustomerResponseDTO response = new CustomerResponseDTO(oldCustomer);
 
         when(customerRepository.findById(1)).thenReturn(Optional.of(oldCustomer));
         when(customerRepository.save(oldCustomer)).thenReturn(oldCustomer);
         when(mapper.toDTO(oldCustomer)).thenReturn(response);
 
-        CustomerResponseDTO result = customerService.update(1, requestDTO);
+        CustomerResponseDTO result = customerService.update(1, updateDTO);
 
         assertEquals(1, result.getId());
         assertEquals(Set.of(Profile.CUSTOMER), oldCustomer.getProfiles());
         verifyNoInteractions(validation);
         verify(mapper, never()).toEntity(any());
-        verify(mapper).updateFromDTO(oldCustomer, requestDTO);
+        verify(mapper).updateFromDTO(oldCustomer, updateDTO);
         verify(customerRepository).save(oldCustomer);
     }
 
     @Test
     void updateChangingEmailAndCpfToAvailableValuesChecksConflictsAndSaves(){
         Customer oldCustomer = createCustomer(1);
-        CustomerRequestDTO requestDTO = createCustomerRequestDTO();
-        requestDTO.setCpf("99988877766");
-        requestDTO.setEmail("maria@email.com");
-        requestDTO.setPassword("encoded-password");
-        requestDTO.addProfile(Profile.CUSTOMER);
-        Customer changedCustomer = createCustomer(1);
-        changedCustomer.setCpf(requestDTO.getCpf());
-        changedCustomer.setEmail(requestDTO.getEmail());
+        CustomerUpdateDTO updateDTO = createCustomerUpdateDTO();
+        updateDTO.setCpf("99988877766");
+        updateDTO.setEmail("maria@email.com");
+        updateDTO.addProfile(Profile.CUSTOMER);
         CustomerResponseDTO response = new CustomerResponseDTO(oldCustomer);
 
         when(customerRepository.findById(1)).thenReturn(Optional.of(oldCustomer));
-        when(mapper.toEntity(requestDTO)).thenReturn(changedCustomer);
-        when(validation.cpfExists(changedCustomer)).thenReturn(false);
-        when(validation.emailExists(changedCustomer)).thenReturn(false);
+        when(validation.cpfExists(updateDTO, 1)).thenReturn(false);
+        when(validation.emailExists(updateDTO, 1)).thenReturn(false);
         when(customerRepository.save(oldCustomer)).thenReturn(oldCustomer);
         when(mapper.toDTO(oldCustomer)).thenReturn(response);
 
-        CustomerResponseDTO result = customerService.update(1, requestDTO);
+        CustomerResponseDTO result = customerService.update(1, updateDTO);
 
         assertEquals(1, result.getId());
         assertEquals(Set.of(Profile.CUSTOMER), oldCustomer.getProfiles());
-        verify(validation).cpfExists(changedCustomer);
-        verify(validation).emailExists(changedCustomer);
-        verify(mapper).updateFromDTO(oldCustomer, requestDTO);
+        verify(validation).cpfExists(updateDTO, 1);
+        verify(validation).emailExists(updateDTO, 1);
+        verify(mapper).updateFromDTO(oldCustomer, updateDTO);
         verify(customerRepository).save(oldCustomer);
     }
 
-    private void assertUpdateConflict(CustomerRequestDTO request, boolean cpfExists, boolean emailExists, String expectedMessage){
+    private void assertUpdateConflict(CustomerUpdateDTO update, boolean cpfExists, boolean emailExists, String expectedMessage){
         Customer oldCustomer = createCustomer(1);
-        Customer changeCustomer = createCustomer(1);
-        changeCustomer.setCpf(request.getCpf());
-        changeCustomer.setEmail(request.getEmail());
 
         when(customerRepository.findById(1)).thenReturn(Optional.of(oldCustomer));
-        when(mapper.toEntity(request)).thenReturn(changeCustomer);
-        when(validation.cpfExists(changeCustomer)).thenReturn(cpfExists);
-        when(validation.emailExists(changeCustomer)).thenReturn(emailExists);
+        when(validation.cpfExists(update, 1)).thenReturn(cpfExists);
+        when(validation.emailExists(update, 1)).thenReturn(emailExists);
 
         DataIntegrityViolationException exception = assertThrows(
                 DataIntegrityViolationException.class,
-                () -> customerService.update(1, request)
+                () -> customerService.update(1, update)
         );
 
         assertEquals(expectedMessage, exception.getMessage());
@@ -331,40 +296,34 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void updateChangingOnlyEmailChecksCandidateWithSameIdAndSavesNewProfiles(){
+    void updateChangingOnlyEmailChecksWithSameIdAndSavesNewProfiles(){
         Customer oldCustomer = createCustomer(1);
-        CustomerRequestDTO requestDTO = createCustomerRequestDTO();
-        requestDTO.setEmail("higor.hungria@email.com");
-        requestDTO.setPassword("encoded-password");
-        requestDTO.addProfile(Profile.CUSTOMER);
-        requestDTO.addProfile(Profile.ADMIN);
-        Customer candidate = createCustomer(null);
-        candidate.setEmail(requestDTO.getEmail());
+        CustomerUpdateDTO updateDTO = createCustomerUpdateDTO();
+        updateDTO.setEmail("higor.hungria@email.com");
+        updateDTO.addProfile(Profile.CUSTOMER);
+        updateDTO.addProfile(Profile.ADMIN);
         CustomerResponseDTO response = new CustomerResponseDTO(oldCustomer);
 
         when(customerRepository.findById(1)).thenReturn(Optional.of(oldCustomer));
-        when(mapper.toEntity(requestDTO)).thenReturn(candidate);
-        when(validation.cpfExists(candidate)).thenReturn(false);
-        when(validation.emailExists(candidate)).thenReturn(false);
+        when(validation.cpfExists(updateDTO, 1)).thenReturn(false);
+        when(validation.emailExists(updateDTO, 1)).thenReturn(false);
         when(customerRepository.save(oldCustomer)).thenReturn(oldCustomer);
         when(mapper.toDTO(oldCustomer)).thenReturn(response);
 
-        CustomerResponseDTO result = customerService.update(1, requestDTO);
+        CustomerResponseDTO result = customerService.update(1, updateDTO);
 
         assertEquals(1, result.getId());
-        assertEquals(1, candidate.getId());
         assertEquals(Set.of(Profile.CUSTOMER, Profile.ADMIN), oldCustomer.getProfiles());
+        verify(validation).cpfExists(updateDTO, 1);
+        verify(validation).emailExists(updateDTO, 1);
         verify(customerRepository).save(oldCustomer);
     }
 
     private void assertSaveConflict(boolean cpfExists, boolean emailExists, String expectedMessage) {
         CustomerRequestDTO requestDTO = createCustomerRequestDTO();
-        Customer customer = createCustomer(null);
 
-        when(passwordEncoder.encode("raw-password")).thenReturn("encoded-password");
-        when(mapper.toEntity(requestDTO)).thenReturn(customer);
-        when(validation.cpfExists(customer)).thenReturn(cpfExists);
-        when(validation.emailExists(customer)).thenReturn(emailExists);
+        when(validation.cpfExists(requestDTO, null)).thenReturn(cpfExists);
+        when(validation.emailExists(requestDTO, null)).thenReturn(emailExists);
 
         DataIntegrityViolationException exception = assertThrows(
                 DataIntegrityViolationException.class,
@@ -372,6 +331,8 @@ public class CustomerServiceTest {
         );
 
         assertEquals(expectedMessage, exception.getMessage());
+        verifyNoInteractions(passwordEncoder);
+        verify(mapper, never()).toEntity(any());
         verify(customerRepository, never()).save(any());
     }
 
@@ -382,6 +343,14 @@ public class CustomerServiceTest {
         request.setEmail("higor@email.com");
         request.setPassword("raw-password");
         return request;
+    }
+
+    private CustomerUpdateDTO createCustomerUpdateDTO() {
+        CustomerUpdateDTO update = new CustomerUpdateDTO();
+        update.setName("Higor");
+        update.setCpf("11122233344");
+        update.setEmail("higor@email.com");
+        return update;
     }
 
     private Customer createCustomer(Integer id) {

@@ -4,6 +4,7 @@ import io.github.higur.helpdesk.domain.Technician;
 import io.github.higur.helpdesk.domain.Ticket;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianResponseDTO;
+import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianUpdateDTO;
 import io.github.higur.helpdesk.domain.enums.Profile;
 import org.junit.jupiter.api.Test;
 
@@ -14,6 +15,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TechnicianMapperTest {
 
@@ -32,6 +34,7 @@ public class TechnicianMapperTest {
         assertEquals("technician@email.com", result.getEmail());
         assertEquals(Set.of(Profile.TECHNICIAN, Profile.ADMIN), result.getProfiles());
         assertEquals(LocalDate.of(2026, 12, 22), result.getCreatedAt());
+        assertTrue(result.getActive());
     }
 
     @Test
@@ -64,10 +67,10 @@ public class TechnicianMapperTest {
         technician.addProfile(Profile.ADMIN);
         List<Ticket> tickets = List.of(new Ticket());
         technician.setTickets(tickets);
-        TechnicianRequestDTO request = createRequest();
-        request.addProfile(Profile.CUSTOMER);
+        TechnicianUpdateDTO update = createUpdate();
+        update.addProfile(Profile.CUSTOMER);
 
-        mapper.updateFromDTO(technician, request);
+        mapper.updateFromDTO(technician, update);
 
         assertEquals("Updated Technician", technician.getName());
         assertEquals("11122233344", technician.getCpf());
@@ -99,5 +102,13 @@ public class TechnicianMapperTest {
         request.setPassword("new-password");
         request.setCreatedAt(LocalDate.of(2026, 12, 23));
         return request;
+    }
+
+    private TechnicianUpdateDTO createUpdate() {
+        TechnicianUpdateDTO update = new TechnicianUpdateDTO();
+        update.setName("Updated Technician");
+        update.setCpf("11122233344");
+        update.setEmail("updated@email.com");
+        return update;
     }
 }

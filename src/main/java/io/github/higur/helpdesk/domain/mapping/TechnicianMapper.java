@@ -3,6 +3,7 @@ package io.github.higur.helpdesk.domain.mapping;
 import io.github.higur.helpdesk.domain.Technician;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianResponseDTO;
+import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianUpdateDTO;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -29,9 +30,9 @@ public class TechnicianMapper {
         );
     }
 
-    public void updateFromDTO(Technician oldTechnician, TechnicianRequestDTO technicianRequestDTO) {
-        oldTechnician.setName(technicianRequestDTO.getName());
-        oldTechnician.setCpf(technicianRequestDTO.getCpf());
-        oldTechnician.setEmail(technicianRequestDTO.getEmail());
+    public void updateFromDTO(Technician oldTechnician, TechnicianUpdateDTO technicianUpdateDTO) {
+        oldTechnician.setName(technicianUpdateDTO.getName());
+        oldTechnician.setCpf(technicianUpdateDTO.getCpf());
+        oldTechnician.setEmail(technicianUpdateDTO.getEmail());
     }
 }

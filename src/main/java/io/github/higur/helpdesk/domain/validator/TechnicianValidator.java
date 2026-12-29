@@ -1,6 +1,7 @@
 package io.github.higur.helpdesk.domain.validator;
 
 import io.github.higur.helpdesk.domain.Technician;
+import io.github.higur.helpdesk.domain.dtos.PersonIdentity;
 import io.github.higur.helpdesk.domain.enums.Status;
 import io.github.higur.helpdesk.repository.PersonRepository;
 import io.github.higur.helpdesk.repository.TechnicianRepository;
@@ -16,17 +17,17 @@ public class TechnicianValidator {
     @Autowired
     private TechnicianRepository technicianRepository;
 
-    public boolean cpfExists(Technician technician) {
+    public boolean cpfExists(PersonIdentity personIdentity, Integer id) {
         return personRepository
-                .findByCpf(technician.getCpf())
-                .filter(found -> technician.getId() == null || !technician.getId().equals(found.getId()))
+                .findByCpf(personIdentity.getCpf())
+                .filter(found -> id == null || !id.equals(found.getId()))
                 .isPresent();
     }
 
-    public boolean emailExists(Technician technician) {
+    public boolean emailExists(PersonIdentity personIdentity, Integer id) {
         return personRepository
-                .findByEmail(technician.getEmail())
-                .filter(found -> technician.getId() == null || !technician.getId().equals(found.getId()))
+                .findByEmail(personIdentity.getEmail())
+                .filter(found -> id == null || !id.equals(found.getId()))
                 .isPresent();
     }
 

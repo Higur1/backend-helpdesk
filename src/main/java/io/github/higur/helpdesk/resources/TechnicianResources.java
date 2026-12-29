@@ -2,6 +2,7 @@ package io.github.higur.helpdesk.resources;
 
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianResponseDTO;
+import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianUpdateDTO;
 import io.github.higur.helpdesk.service.TechnicianService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -41,8 +42,8 @@ public class TechnicianResources {
     }
 
     @PutMapping(value = "/{id}")
-    public ResponseEntity<TechnicianResponseDTO> update(@PathVariable Integer id, @Valid @RequestBody TechnicianRequestDTO technicianRequestDTO) {
-        return ResponseEntity.ok().body(technicianService.update(id, technicianRequestDTO));
+    public ResponseEntity<TechnicianResponseDTO> update(@PathVariable Integer id, @Valid @RequestBody TechnicianUpdateDTO technicianUpdateDTO) {
+        return ResponseEntity.ok().body(technicianService.update(id, technicianUpdateDTO));
     }
 
     @DeleteMapping(value = "/{id}")

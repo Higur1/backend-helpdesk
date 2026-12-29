@@ -2,6 +2,7 @@ package io.github.higur.helpdesk.resources;
 
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianResponseDTO;
+import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianUpdateDTO;
 import io.github.higur.helpdesk.domain.enums.Profile;
 import io.github.higur.helpdesk.resources.exceptions.ResourceExceptionHandler;
 import io.github.higur.helpdesk.service.TechnicianService;
@@ -142,19 +143,20 @@ public class TechnicianResourcesTest {
 
     @Test
     void updateReturnsUpdatedTechnician() throws Exception {
-        when(technicianService.update(eq(1), any(TechnicianRequestDTO.class)))
+        when(technicianService.update(eq(1), any(TechnicianUpdateDTO.class)))
                 .thenReturn(createResponse(1, "Updated Technician"));
 
         mockMvc.perform(put("/technicians/{id}", 1)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(validRequestJson()))
+                        .content(validUpdateJson()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Updated Technician"));
 
-        ArgumentCaptor<TechnicianRequestDTO> captor = ArgumentCaptor.forClass(TechnicianRequestDTO.class);
+        ArgumentCaptor<TechnicianUpdateDTO> captor = ArgumentCaptor.forClass(TechnicianUpdateDTO.class);
         verify(technicianService).update(eq(1), captor.capture());
         assertEquals("Technician", captor.getValue().getName());
+        assertEquals("606.884.650-48", captor.getValue().getCpf());
         assertEquals("technician@email.com", captor.getValue().getEmail());
     }
 
@@ -162,10 +164,10 @@ public class TechnicianResourcesTest {
     void updateWithInvalidBodyReturnsBadRequest() throws Exception {
         mockMvc.perform(put("/technicians/{id}", 1)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(invalidRequestJson()))
+                        .content(invalidUpdateJson()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.errors.length()").value(4));
+                .andExpect(jsonPath("$.errors.length()").value(3));
 
         verify(technicianService, never()).update(any(), any());
     }
@@ -221,6 +223,22 @@ public class TechnicianResourcesTest {
                 + "\"cpf\":\"123\","
                 + "\"email\":\"invalid-email\","
                 + "\"password\":\"\""
+                + "}";
+    }
+
+    private String validUpdateJson() {
+        return "{"
+                + "\"name\":\"Technician\","
+                + "\"cpf\":\"606.884.650-48\","
+                + "\"email\":\"technician@email.com\""
+                + "}";
+    }
+
+    private String invalidUpdateJson() {
+        return "{"
+                + "\"name\":\"\","
+                + "\"cpf\":\"123\","
+                + "\"email\":\"invalid-email\""
                 + "}";
     }
 }

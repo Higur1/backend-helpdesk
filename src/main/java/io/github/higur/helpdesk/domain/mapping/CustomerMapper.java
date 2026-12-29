@@ -3,6 +3,7 @@ package io.github.higur.helpdesk.domain.mapping;
 import io.github.higur.helpdesk.domain.Customer;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerResponseDTO;
+import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerUpdateDTO;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -29,9 +30,9 @@ public class CustomerMapper {
         );
     }
 
-    public void updateFromDTO(Customer oldCustomer, CustomerRequestDTO customerRequestDTO){
-        oldCustomer.setName(customerRequestDTO.getName());
-        oldCustomer.setCpf(customerRequestDTO.getCpf());
-        oldCustomer.setEmail(customerRequestDTO.getEmail());
+    public void updateFromDTO(Customer oldCustomer, CustomerUpdateDTO customerUpdateDTO){
+        oldCustomer.setName(customerUpdateDTO.getName());
+        oldCustomer.setCpf(customerUpdateDTO.getCpf());
+        oldCustomer.setEmail(customerUpdateDTO.getEmail());
     }
 }

@@ -4,6 +4,7 @@ import io.github.higur.helpdesk.domain.Customer;
 import io.github.higur.helpdesk.domain.Ticket;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerResponseDTO;
+import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerUpdateDTO;
 import io.github.higur.helpdesk.domain.enums.Profile;
 import org.junit.jupiter.api.Test;
 
@@ -14,6 +15,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CustomerMapperTest {
 
@@ -32,6 +34,7 @@ public class CustomerMapperTest {
         assertEquals("customer@email.com", result.getEmail());
         assertEquals(Set.of(Profile.CUSTOMER, Profile.ADMIN), result.getProfiles());
         assertEquals(LocalDate.of(2026, 12, 22), result.getCreatedAt());
+        assertTrue(result.getActive());
     }
 
     @Test
@@ -64,10 +67,10 @@ public class CustomerMapperTest {
         customer.addProfile(Profile.ADMIN);
         List<Ticket> tickets = List.of(new Ticket());
         customer.setTickets(tickets);
-        CustomerRequestDTO request = createRequest();
-        request.addProfile(Profile.TECHNICIAN);
+        CustomerUpdateDTO update = createUpdate();
+        update.addProfile(Profile.TECHNICIAN);
 
-        mapper.updateFromDTO(customer, request);
+        mapper.updateFromDTO(customer, update);
 
         assertEquals("Updated Customer", customer.getName());
         assertEquals("99988877766", customer.getCpf());
@@ -99,5 +102,13 @@ public class CustomerMapperTest {
         request.setPassword("new-password");
         request.setCreatedAt(LocalDate.of(2026, 12, 23));
         return request;
+    }
+
+    private CustomerUpdateDTO createUpdate() {
+        CustomerUpdateDTO update = new CustomerUpdateDTO();
+        update.setName("Updated Customer");
+        update.setCpf("99988877766");
+        update.setEmail("updated@email.com");
+        return update;
     }
 }

@@ -2,6 +2,7 @@ package io.github.higur.helpdesk.resources;
 
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerResponseDTO;
+import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerUpdateDTO;
 import io.github.higur.helpdesk.service.CustomerService;
 import javax.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,8 +41,8 @@ public class CustomerResources {
 
     @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICIAN')")
     @PutMapping("/{id}")
-    public ResponseEntity<CustomerResponseDTO> update(@PathVariable Integer id, @Valid @RequestBody CustomerRequestDTO customerRequestDTO) {
-        return ResponseEntity.ok().body(customerService.update(id, customerRequestDTO));
+    public ResponseEntity<CustomerResponseDTO> update(@PathVariable Integer id, @Valid @RequestBody CustomerUpdateDTO customerUpdateDTO) {
+        return ResponseEntity.ok().body(customerService.update(id, customerUpdateDTO));
     }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICIAN')")
