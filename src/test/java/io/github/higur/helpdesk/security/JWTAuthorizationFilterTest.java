@@ -14,6 +14,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import javax.servlet.FilterChain;
 import java.util.Collections;
@@ -134,6 +135,47 @@ public class JWTAuthorizationFilterTest {
         verify(jwtUtils).validToken("valid-token");
         verify(jwtUtils).getUsername("valid-token");
         verify(customUserDetailsService).loadUserByUsername("higor@email.com");
+        verify(chain).doFilter(request, response);
+    }
+
+    @Test
+    void doFilterInternalWithTokenOfMissingUserContinuesChainWithoutAuthentication() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("Authorization", "Bearer valid-token");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        when(jwtUtils.validToken("valid-token")).thenReturn(true);
+        when(jwtUtils.getUsername("valid-token")).thenReturn("gone@email.com");
+        when(customUserDetailsService.loadUserByUsername("gone@email.com"))
+                .thenThrow(new UsernameNotFoundException("User Not Found!"));
+
+        filter.doFilterInternal(request, response, chain);
+
+        assertNull(SecurityContextHolder.getContext().getAuthentication());
+        verify(chain).doFilter(request, response);
+    }
+
+    @Test
+    void doFilterInternalWithTokenOfDeactivatedUserContinuesChainWithoutAuthentication() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("Authorization", "Bearer valid-token");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        CustomUserDetails userDetails = new CustomUserDetails(
+                1,
+                "higor@email.com",
+                "encoded-password",
+                Collections.singleton(Profile.TECHNICIAN),
+                false
+        );
+
+        when(jwtUtils.validToken("valid-token")).thenReturn(true);
+        when(jwtUtils.getUsername("valid-token")).thenReturn("higor@email.com");
+        when(customUserDetailsService.loadUserByUsername("higor@email.com"))
+                .thenReturn(userDetails);
+
+        filter.doFilterInternal(request, response, chain);
+
+        assertNull(SecurityContextHolder.getContext().getAuthentication());
         verify(chain).doFilter(request, response);
     }
 }

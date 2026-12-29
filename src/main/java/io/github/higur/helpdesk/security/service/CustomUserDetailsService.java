@@ -2,7 +2,6 @@ package io.github.higur.helpdesk.security.service;
 
 import io.github.higur.helpdesk.domain.mapping.PersonMapper;
 import io.github.higur.helpdesk.repository.PersonRepository;
-import io.github.higur.helpdesk.service.exceptions.ObjectNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -21,6 +20,6 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         return personRepository.findByEmail(email)
                 .map(person -> mapper.toCustomUserDetails(person))
-                .orElseThrow(() -> new ObjectNotFoundException("User Not Found!"));
+                .orElseThrow(() -> new UsernameNotFoundException("User Not Found!"));
     }
 }

@@ -5,6 +5,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 
@@ -41,8 +42,15 @@ public class JWTAuthorizationFilter extends BasicAuthenticationFilter {
     private UsernamePasswordAuthenticationToken getAuthentication(String token){
         if(jwtUtils.validToken(token)){
             String username = jwtUtils.getUsername(token);
-            UserDetails details = customUserDetailsService.loadUserByUsername(username);
-            return new UsernamePasswordAuthenticationToken(details.getUsername(), null, details.getAuthorities());
+            try {
+                UserDetails details = customUserDetailsService.loadUserByUsername(username);
+                if(!details.isEnabled()){
+                    return null;
+                }
+                return new UsernamePasswordAuthenticationToken(details.getUsername(), null, details.getAuthorities());
+            } catch (UsernameNotFoundException e) {
+                return null;
+            }
         }
         return null;
     }
