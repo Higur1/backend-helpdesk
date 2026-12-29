@@ -29,7 +29,7 @@ public class TechnicianResponseDTO {
     public TechnicianResponseDTO(Technician obj) {
         this.id = obj.getId();
         this.name = obj.getName();
-        this.cpf = obj.getCpf();
+        this.cpf = io.github.higur.helpdesk.domain.CpfMask.mask(obj.getCpf());
         this.email = obj.getEmail();
         this.profiles = obj.getProfiles();
         this.createdAt = obj.getCreatedAt();
@@ -41,7 +41,7 @@ public class TechnicianResponseDTO {
     public TechnicianResponseDTO(Integer id, String name, String cpf, String email, Set<Profile> profiles, LocalDate createdAt, Boolean active) {
         this.id = id;
         this.name = name;
-        this.cpf = cpf;
+        this.cpf = io.github.higur.helpdesk.domain.CpfMask.mask(cpf);
         this.email = email;
         this.profiles = profiles;
         this.createdAt = createdAt;
@@ -69,7 +69,7 @@ public class TechnicianResponseDTO {
     }
 
     public void setCpf(String cpf) {
-        this.cpf = cpf;
+        this.cpf = io.github.higur.helpdesk.domain.CpfMask.mask(cpf);
     }
 
     public String getEmail() {
