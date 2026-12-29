@@ -1,6 +1,7 @@
 package io.github.higur.helpdesk.domain.dtos.ticketDTO;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import io.github.higur.helpdesk.domain.enums.Category;
 import io.github.higur.helpdesk.domain.enums.Priority;
 import io.github.higur.helpdesk.domain.enums.Status;
 import javax.validation.constraints.NotBlank;
@@ -23,6 +24,8 @@ public class TicketRequestDTO {
     private Integer customerId;
     @NotNull(message = "Priority is a required field")
     private Priority priority;
+    @NotNull(message = "Category is a required field")
+    private Category category;
 
     public TicketRequestDTO() {
         super();
@@ -101,5 +104,13 @@ public class TicketRequestDTO {
 
     public void setCustomerId(Integer customerId) {
         this.customerId = customerId;
+    }
+
+    public Category getCategory() {
+        return category;
+    }
+
+    public void setCategory(Category category) {
+        this.category = category;
     }
 }

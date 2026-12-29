@@ -1,6 +1,7 @@
 package io.github.higur.helpdesk.domain;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import io.github.higur.helpdesk.domain.enums.Category;
 import io.github.higur.helpdesk.domain.enums.Priority;
 import io.github.higur.helpdesk.domain.enums.Status;
 
@@ -22,6 +23,7 @@ public class Ticket {
     private LocalDate closedAt;
 
     private Integer priorityId;
+    private Integer categoryId;
     private Integer statusId;
     private String title;
     private String observation;
@@ -88,6 +90,14 @@ public class Ticket {
 
     public void setPriority(Integer priority) {
         this.priorityId = priority;
+    }
+
+    public Category getCategory() {
+        return Category.toEnum(categoryId);
+    }
+
+    public void setCategory(Category category) {
+        this.categoryId = category == null ? null : category.getCode();
     }
 
     public Integer getStatus() {
