@@ -3,7 +3,7 @@ package io.github.higur.helpdesk.domain.validator;
 import io.github.higur.helpdesk.domain.Person;
 import io.github.higur.helpdesk.domain.Technician;
 import io.github.higur.helpdesk.domain.Ticket;
-import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianUpdateDTO;
+import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianRequestDTO;
 import io.github.higur.helpdesk.domain.enums.Priority;
 import io.github.higur.helpdesk.domain.enums.Status;
 import io.github.higur.helpdesk.repository.PersonRepository;
@@ -38,7 +38,7 @@ public class TechnicianValidatorTest {
 
     @Test
     void cpfExistsWhenCpfIsNotFoundReturnsFalse() {
-        TechnicianUpdateDTO data = createUpdateDTO();
+        TechnicianRequestDTO data = createRequestDTO();
         when(personRepository.findByCpf(data.getCpf())).thenReturn(Optional.empty());
 
         boolean result = technicianValidator.cpfExists(data, 1);
@@ -49,7 +49,7 @@ public class TechnicianValidatorTest {
 
     @Test
     void cpfExistsWhenCpfBelongsToAnotherPersonReturnsTrue() {
-        TechnicianUpdateDTO data = createUpdateDTO();
+        TechnicianRequestDTO data = createRequestDTO();
         Person found = createTechnician(2);
         when(personRepository.findByCpf(data.getCpf())).thenReturn(Optional.of(found));
 
@@ -60,7 +60,7 @@ public class TechnicianValidatorTest {
 
     @Test
     void cpfExistsWhenCpfBelongsToSameTechnicianReturnsFalse() {
-        TechnicianUpdateDTO data = createUpdateDTO();
+        TechnicianRequestDTO data = createRequestDTO();
         Person found = createTechnician(1);
         when(personRepository.findByCpf(data.getCpf())).thenReturn(Optional.of(found));
 
@@ -71,7 +71,7 @@ public class TechnicianValidatorTest {
 
     @Test
     void cpfExistsWhenNewTechnicianCpfIsFoundReturnsTrue() {
-        TechnicianUpdateDTO data = createUpdateDTO();
+        TechnicianRequestDTO data = createRequestDTO();
         Person found = createTechnician(2);
         when(personRepository.findByCpf(data.getCpf())).thenReturn(Optional.of(found));
 
@@ -82,7 +82,7 @@ public class TechnicianValidatorTest {
 
     @Test
     void emailExistsWhenEmailIsNotFoundReturnsFalse() {
-        TechnicianUpdateDTO data = createUpdateDTO();
+        TechnicianRequestDTO data = createRequestDTO();
         when(personRepository.findByEmail(data.getEmail())).thenReturn(Optional.empty());
 
         boolean result = technicianValidator.emailExists(data, 1);
@@ -93,7 +93,7 @@ public class TechnicianValidatorTest {
 
     @Test
     void emailExistsWhenEmailBelongsToAnotherPersonReturnsTrue() {
-        TechnicianUpdateDTO data = createUpdateDTO();
+        TechnicianRequestDTO data = createRequestDTO();
         Person found = createTechnician(2);
         when(personRepository.findByEmail(data.getEmail())).thenReturn(Optional.of(found));
 
@@ -104,7 +104,7 @@ public class TechnicianValidatorTest {
 
     @Test
     void emailExistsWhenEmailBelongsToSameTechnicianReturnsFalse() {
-        TechnicianUpdateDTO data = createUpdateDTO();
+        TechnicianRequestDTO data = createRequestDTO();
         Person found = createTechnician(1);
         when(personRepository.findByEmail(data.getEmail())).thenReturn(Optional.of(found));
 
@@ -115,7 +115,7 @@ public class TechnicianValidatorTest {
 
     @Test
     void emailExistsWhenNewTechnicianEmailIsFoundReturnsTrue() {
-        TechnicianUpdateDTO data = createUpdateDTO();
+        TechnicianRequestDTO data = createRequestDTO();
         Person found = createTechnician(2);
         when(personRepository.findByEmail(data.getEmail())).thenReturn(Optional.of(found));
 
@@ -179,8 +179,8 @@ public class TechnicianValidatorTest {
         verify(technicianRepository).findById(1);
     }
 
-    private TechnicianUpdateDTO createUpdateDTO() {
-        TechnicianUpdateDTO data = new TechnicianUpdateDTO();
+    private TechnicianRequestDTO createRequestDTO() {
+        TechnicianRequestDTO data = new TechnicianRequestDTO();
         data.setName("Technician");
         data.setCpf("99988877766");
         data.setEmail("technician@email.com");

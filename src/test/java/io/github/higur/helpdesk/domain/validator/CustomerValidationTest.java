@@ -3,7 +3,7 @@ package io.github.higur.helpdesk.domain.validator;
 import io.github.higur.helpdesk.domain.Customer;
 import io.github.higur.helpdesk.domain.Person;
 import io.github.higur.helpdesk.domain.Ticket;
-import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerUpdateDTO;
+import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerRequestDTO;
 import io.github.higur.helpdesk.domain.enums.Priority;
 import io.github.higur.helpdesk.domain.enums.Status;
 import io.github.higur.helpdesk.repository.CustomerRepository;
@@ -38,7 +38,7 @@ public class CustomerValidationTest {
 
     @Test
     void cpfExistsWhenCpfIsNotFoundReturnsFalse() {
-        CustomerUpdateDTO data = createUpdateDTO();
+        CustomerRequestDTO data = createRequestDTO();
         when(personRepository.findByCpf(data.getCpf())).thenReturn(Optional.empty());
 
         boolean result = customerValidation.cpfExists(data, 1);
@@ -49,7 +49,7 @@ public class CustomerValidationTest {
 
     @Test
     void cpfExistsWhenCpfBelongsToAnotherPersonReturnsTrue() {
-        CustomerUpdateDTO data = createUpdateDTO();
+        CustomerRequestDTO data = createRequestDTO();
         Person found = createCustomer(2);
         when(personRepository.findByCpf(data.getCpf())).thenReturn(Optional.of(found));
 
@@ -60,7 +60,7 @@ public class CustomerValidationTest {
 
     @Test
     void cpfExistsWhenCpfBelongsToSameCustomerReturnsFalse() {
-        CustomerUpdateDTO data = createUpdateDTO();
+        CustomerRequestDTO data = createRequestDTO();
         Person found = createCustomer(1);
         when(personRepository.findByCpf(data.getCpf())).thenReturn(Optional.of(found));
 
@@ -71,7 +71,7 @@ public class CustomerValidationTest {
 
     @Test
     void cpfExistsWhenNewCustomerCpfIsFoundReturnsTrue() {
-        CustomerUpdateDTO data = createUpdateDTO();
+        CustomerRequestDTO data = createRequestDTO();
         Person found = createCustomer(2);
         when(personRepository.findByCpf(data.getCpf())).thenReturn(Optional.of(found));
 
@@ -82,7 +82,7 @@ public class CustomerValidationTest {
 
     @Test
     void emailExistsWhenEmailIsNotFoundReturnsFalse() {
-        CustomerUpdateDTO data = createUpdateDTO();
+        CustomerRequestDTO data = createRequestDTO();
         when(personRepository.findByEmail(data.getEmail())).thenReturn(Optional.empty());
 
         boolean result = customerValidation.emailExists(data, 1);
@@ -93,7 +93,7 @@ public class CustomerValidationTest {
 
     @Test
     void emailExistsWhenEmailBelongsToAnotherPersonReturnsTrue() {
-        CustomerUpdateDTO data = createUpdateDTO();
+        CustomerRequestDTO data = createRequestDTO();
         Person found = createCustomer(2);
         when(personRepository.findByEmail(data.getEmail())).thenReturn(Optional.of(found));
 
@@ -104,7 +104,7 @@ public class CustomerValidationTest {
 
     @Test
     void emailExistsWhenEmailBelongsToSameCustomerReturnsFalse() {
-        CustomerUpdateDTO data = createUpdateDTO();
+        CustomerRequestDTO data = createRequestDTO();
         Person found = createCustomer(1);
         when(personRepository.findByEmail(data.getEmail())).thenReturn(Optional.of(found));
 
@@ -115,7 +115,7 @@ public class CustomerValidationTest {
 
     @Test
     void emailExistsWhenNewCustomerEmailIsFoundReturnsTrue() {
-        CustomerUpdateDTO data = createUpdateDTO();
+        CustomerRequestDTO data = createRequestDTO();
         Person found = createCustomer(2);
         when(personRepository.findByEmail(data.getEmail())).thenReturn(Optional.of(found));
 
@@ -179,8 +179,8 @@ public class CustomerValidationTest {
         verify(customerRepository).findById(1);
     }
 
-    private CustomerUpdateDTO createUpdateDTO() {
-        CustomerUpdateDTO data = new CustomerUpdateDTO();
+    private CustomerRequestDTO createRequestDTO() {
+        CustomerRequestDTO data = new CustomerRequestDTO();
         data.setName("Customer");
         data.setCpf("11122233344");
         data.setEmail("customer@email.com");
