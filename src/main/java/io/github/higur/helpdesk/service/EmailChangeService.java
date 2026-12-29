@@ -40,6 +40,7 @@ public class EmailChangeService {
 
     @Transactional
     public void requestChange(String newEmail) {
+        newEmail = IdentityNormalizer.email(newEmail);
         Person person = authenticatedPersonService.current();
         if (person.getEmail().equals(newEmail)) {
             throw new DataIntegrityViolationException("New email is the same as the current one");

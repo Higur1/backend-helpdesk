@@ -40,6 +40,7 @@ public class PasswordResetService {
 
     @Transactional
     public void requestReset(String email) {
+        email = IdentityNormalizer.email(email);
         personRepository.findByEmail(IdentityNormalizer.email(email)).ifPresent(person -> {
             if (!person.getActive()) {
                 return;

@@ -46,6 +46,7 @@ public class CustomerInviteService {
 
     @Transactional
     public void invite(String email) {
+        email = IdentityNormalizer.email(email);
         if (personRepository.findByEmail(IdentityNormalizer.email(email)).isPresent()) {
             throw new DataIntegrityViolationException("Email already registered");
         }
