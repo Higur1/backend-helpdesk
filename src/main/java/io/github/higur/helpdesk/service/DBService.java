@@ -36,6 +36,9 @@ public class DBService {
     private BCryptPasswordEncoder passwordEncoder;
 
     public void dbStart() {
+        if (technicianRepository.count() > 0) {
+            return;
+        }
         try {
             List<Technician> techs = technicianRepository.saveAll(List.of(
                     new Technician("Higor", "606.884.650-48", "higor@mail.com", passwordEncoder.encode("123"), Set.of(Profile.ADMIN.getCode())),
