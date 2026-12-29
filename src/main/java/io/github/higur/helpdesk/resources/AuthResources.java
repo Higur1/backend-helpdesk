@@ -1,8 +1,10 @@
 package io.github.higur.helpdesk.resources;
 
+import io.github.higur.helpdesk.domain.dtos.authDTO.AcceptInviteDTO;
 import io.github.higur.helpdesk.domain.dtos.authDTO.AuthenticatedPersonDTO;
 import io.github.higur.helpdesk.domain.dtos.authDTO.ForgotPasswordDTO;
 import io.github.higur.helpdesk.domain.dtos.authDTO.ResetPasswordDTO;
+import io.github.higur.helpdesk.service.CustomerInviteService;
 import io.github.higur.helpdesk.service.PasswordResetService;
 import io.github.higur.helpdesk.security.service.AuthenticatedPersonService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +26,15 @@ public class AuthResources {
 
     @Autowired
     private PasswordResetService passwordResetService;
+
+    @Autowired
+    private CustomerInviteService customerInviteService;
+
+    @PostMapping(value = "/accept-invite")
+    public ResponseEntity<Void> acceptInvite(@Valid @RequestBody AcceptInviteDTO dto) {
+        customerInviteService.accept(dto);
+        return ResponseEntity.noContent().build();
+    }
 
     @PostMapping(value = "/forgot-password")
     public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordDTO dto) {

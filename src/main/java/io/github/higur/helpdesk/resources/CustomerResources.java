@@ -1,8 +1,10 @@
 package io.github.higur.helpdesk.resources;
 
+import io.github.higur.helpdesk.domain.dtos.authDTO.InviteCustomerDTO;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerResponseDTO;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerUpdateDTO;
+import io.github.higur.helpdesk.service.CustomerInviteService;
 import io.github.higur.helpdesk.service.CustomerService;
 import javax.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +30,9 @@ public class CustomerResources {
     @Autowired
     private CustomerService customerService;
 
+    @Autowired
+    private CustomerInviteService customerInviteService;
+
     @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICIAN')")
     @GetMapping("/{id}")
     public ResponseEntity<CustomerResponseDTO> findById(@PathVariable Integer id) {
@@ -38,6 +43,13 @@ public class CustomerResources {
     @GetMapping
     public ResponseEntity<List<CustomerResponseDTO>> findAll(@RequestParam(name = "active", defaultValue = "true") boolean active) {
         return ResponseEntity.ok().body(customerService.findAll(active));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/invites")
+    public ResponseEntity<Void> invite(@Valid @RequestBody InviteCustomerDTO dto) {
+        customerInviteService.invite(dto.getEmail());
+        return ResponseEntity.noContent().build();
     }
 
     @PreAuthorize("hasRole('ADMIN')")

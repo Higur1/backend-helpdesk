@@ -5,6 +5,7 @@ import io.github.higur.helpdesk.domain.Person;
 import io.github.higur.helpdesk.repository.PasswordResetTokenRepository;
 import io.github.higur.helpdesk.repository.PersonRepository;
 import io.github.higur.helpdesk.service.exceptions.DataIntegrityViolationException;
+import io.github.higur.helpdesk.security.SecureToken;
 import io.github.higur.helpdesk.service.mail.EmailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -12,18 +13,12 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.time.LocalDateTime;
-import java.util.Base64;
 import java.util.List;
 
 @Service
 public class PasswordResetService {
 
-    private static final int TOKEN_BYTES = 32;
     private static final long EXPIRATION_MINUTES = 30;
 
     @Autowired
@@ -41,8 +36,6 @@ public class PasswordResetService {
     @Value("${app.frontend-url:http://localhost:4200}")
     private String frontendUrl;
 
-    private final SecureRandom secureRandom = new SecureRandom();
-
     @Transactional
     public void requestReset(String email) {
         personRepository.findByEmail(email).ifPresent(person -> {
@@ -50,9 +43,9 @@ public class PasswordResetService {
                 return;
             }
             invalidateOpenTokens(person);
-            String token = generateToken();
+            String token = SecureToken.generate();
             tokenRepository.save(new PasswordResetToken(
-                    hash(token), person, LocalDateTime.now().plusMinutes(EXPIRATION_MINUTES)));
+                    SecureToken.hash(token), person, LocalDateTime.now().plusMinutes(EXPIRATION_MINUTES)));
             emailService.send(person.getEmail(), "Reset your Helpdesk password",
                     "Use this link to choose a new password. It expires in 30 minutes and works only once:\n"
                             + frontendUrl + "/reset-password?token=" + token
@@ -62,7 +55,7 @@ public class PasswordResetService {
 
     @Transactional
     public void resetPassword(String token, String newPassword) {
-        PasswordResetToken resetToken = tokenRepository.findByTokenHash(hash(token))
+        PasswordResetToken resetToken = tokenRepository.findByTokenHash(SecureToken.hash(token))
                 .orElseThrow(() -> new DataIntegrityViolationException("Invalid or expired token"));
         if (resetToken.getUsedAt() != null || resetToken.getExpiresAt().isBefore(LocalDateTime.now())) {
             throw new DataIntegrityViolationException("Invalid or expired token");
@@ -84,23 +77,4 @@ public class PasswordResetService {
         tokenRepository.saveAll(openTokens);
     }
 
-    private String generateToken() {
-        byte[] bytes = new byte[TOKEN_BYTES];
-        secureRandom.nextBytes(bytes);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-    }
-
-    private String hash(String token) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] hashed = digest.digest(token.getBytes(StandardCharsets.UTF_8));
-            StringBuilder hex = new StringBuilder();
-            for (byte b : hashed) {
-                hex.append(String.format("%02x", b));
-            }
-            return hex.toString();
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
-    }
 }
