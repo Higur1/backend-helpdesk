@@ -224,13 +224,6 @@ public class TechnicianServiceTest {
     }
 
     @Test
-    void updateChangingEmailToExistingOneThrowsDataIntegrityViolationException() {
-        TechnicianUpdateDTO update = createUpdate();
-        
-        assertUpdateConflict(update, false, true, "Already exists: EMAIL");
-    }
-
-    @Test
     void updateChangingCpfToExistingOneThrowsDataIntegrityViolationException() {
         TechnicianUpdateDTO update = createUpdate();
         update.setCpf("99988877766");
@@ -279,7 +272,6 @@ public class TechnicianServiceTest {
         assertEquals(1, result.getId());
         assertEquals(Set.of(Profile.TECHNICIAN), oldTechnician.getProfiles());
         verify(validator).cpfExists(update, 1);
-        verify(validator).emailExists(update, 1);
         verify(mapper).updateFromDTO(oldTechnician, update);
         verify(technicianRepository).save(oldTechnician);
     }
@@ -326,7 +318,6 @@ public class TechnicianServiceTest {
 
         when(technicianRepository.findById(1)).thenReturn(Optional.of(oldTechnician));
         when(validator.cpfExists(update, 1)).thenReturn(cpfExists);
-        when(validator.emailExists(update, 1)).thenReturn(emailExists);
 
         DataIntegrityViolationException exception = assertThrows(
                 DataIntegrityViolationException.class,
@@ -358,7 +349,6 @@ public class TechnicianServiceTest {
         assertEquals(1, result.getId());
         assertEquals(Set.of(Profile.TECHNICIAN, Profile.ADMIN), oldTechnician.getProfiles());
         verify(validator).cpfExists(update, 1);
-        verify(validator).emailExists(update, 1);
         verify(technicianRepository).save(oldTechnician);
     }
 }

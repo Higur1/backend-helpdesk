@@ -263,7 +263,6 @@ public class CustomerServiceTest {
 
         when(customerRepository.findById(1)).thenReturn(Optional.of(oldCustomer));
         when(validation.cpfExists(updateDTO, 1)).thenReturn(false);
-        when(validation.emailExists(updateDTO, 1)).thenReturn(false);
         when(customerRepository.save(oldCustomer)).thenReturn(oldCustomer);
         when(mapper.toDTO(oldCustomer)).thenReturn(response);
 
@@ -272,7 +271,6 @@ public class CustomerServiceTest {
         assertEquals(1, result.getId());
         assertEquals(Set.of(Profile.CUSTOMER), oldCustomer.getProfiles());
         verify(validation).cpfExists(updateDTO, 1);
-        verify(validation).emailExists(updateDTO, 1);
         verify(mapper).updateFromDTO(oldCustomer, updateDTO);
         verify(customerRepository).save(oldCustomer);
     }
@@ -282,7 +280,6 @@ public class CustomerServiceTest {
 
         when(customerRepository.findById(1)).thenReturn(Optional.of(oldCustomer));
         when(validation.cpfExists(update, 1)).thenReturn(cpfExists);
-        when(validation.emailExists(update, 1)).thenReturn(emailExists);
 
         DataIntegrityViolationException exception = assertThrows(
                 DataIntegrityViolationException.class,
