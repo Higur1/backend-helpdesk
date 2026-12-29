@@ -141,7 +141,7 @@ public class TicketResourcesTest {
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.error").value("Conflict fields"))
                 .andExpect(jsonPath("$.message").value("Validation error"))
-                .andExpect(jsonPath("$.errors.length()").value(4));
+                .andExpect(jsonPath("$.errors.length()").value(5));
 
         verify(ticketService, never()).save(any());
     }
@@ -190,7 +190,7 @@ public class TicketResourcesTest {
                         .content(invalidRequestJson()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.errors.length()").value(4));
+                .andExpect(jsonPath("$.errors.length()").value(5));
 
         verify(ticketService, never()).update(any(), any());
     }
@@ -234,7 +234,8 @@ public class TicketResourcesTest {
                 + "\"observation\":\"Ticket observation\","
                 + "\"technicianId\":2,"
                 + "\"customerId\":1,"
-                + "\"priority\":\"MEDIUM\""
+                + "\"priority\":\"MEDIUM\","
+                + "\"category\":\"SOFTWARE\""
                 + "}";
     }
 
