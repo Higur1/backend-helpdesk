@@ -93,10 +93,10 @@ public class ResourceExceptionHandlerTest {
                 request
         );
 
-        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertNotNull(response.getBody());
         assertNotNull(response.getBody().getTimestamp());
-        assertEquals(409, response.getBody().getStatus());
+        assertEquals(400, response.getBody().getStatus());
         assertEquals("Data Violation", response.getBody().getError());
         assertEquals("Already exists: CPF", response.getBody().getMessage());
         assertEquals("/customers/1", response.getBody().getPath());
