@@ -93,10 +93,10 @@ public class ResourceExceptionHandlerTest {
                 request
         );
 
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
         assertNotNull(response.getBody());
         assertNotNull(response.getBody().getTimestamp());
-        assertEquals(400, response.getBody().getStatus());
+        assertEquals(409, response.getBody().getStatus());
         assertEquals("Data Violation", response.getBody().getError());
         assertEquals("Already exists: CPF", response.getBody().getMessage());
         assertEquals("/customers/1", response.getBody().getPath());
@@ -104,7 +104,7 @@ public class ResourceExceptionHandlerTest {
     }
 
     @Test
-    void springDataIntegrityViolationReturns400WithDefaultMessage() {
+    void springDataIntegrityViolationReturns409WithAlreadyExistsMessage() {
         when(request.getRequestURI()).thenReturn("/technicians/1");
 
         ResponseEntity<StandardError> response = handler.handleDataIntegrityViolation(
@@ -112,12 +112,12 @@ public class ResourceExceptionHandlerTest {
                 request
         );
 
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
         assertNotNull(response.getBody());
         assertNotNull(response.getBody().getTimestamp());
-        assertEquals(400, response.getBody().getStatus());
+        assertEquals(409, response.getBody().getStatus());
         assertEquals("Data Violation", response.getBody().getError());
-        assertEquals("Data integrity violation", response.getBody().getMessage());
+        assertEquals("Already exists", response.getBody().getMessage());
         assertEquals("/technicians/1", response.getBody().getPath());
         verify(request).getRequestURI();
     }
