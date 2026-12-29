@@ -1,5 +1,10 @@
 package io.github.higur.helpdesk.resources;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianResponseDTO;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianUpdateDTO;
@@ -91,34 +96,34 @@ public class TechnicianResourcesTest {
 
     @Test
     void findAllReturnsTechnicians() throws Exception {
-        when(technicianService.findAll(true)).thenReturn(List.of(
+        when(technicianService.findAll(eq(true), eq(null), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(
                 createResponse(1, "Technician"),
                 createResponse(2, "Maria")
-        ));
+        )));
 
         mockMvc.perform(get("/technicians"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].id").value(1))
-                .andExpect(jsonPath("$[0].name").value("Technician"))
-                .andExpect(jsonPath("$[1].id").value(2))
-                .andExpect(jsonPath("$[1].name").value("Maria"));
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].id").value(1))
+                .andExpect(jsonPath("$.content[0].name").value("Technician"))
+                .andExpect(jsonPath("$.content[1].id").value(2))
+                .andExpect(jsonPath("$.content[1].name").value("Maria"));
 
-        verify(technicianService).findAll(true);
+        verify(technicianService).findAll(eq(true), eq(null), any(Pageable.class));
     }
 
     @Test
     void findAllWithActiveFalseReturnsDeactivated() throws Exception {
-        when(technicianService.findAll(false)).thenReturn(List.of(
+        when(technicianService.findAll(eq(false), eq(null), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(
                 createResponse(3, "Deactivated")
-        ));
+        )));
 
         mockMvc.perform(get("/technicians").param("active", "false"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].id").value(3));
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(3));
 
-        verify(technicianService).findAll(false);
+        verify(technicianService).findAll(eq(false), eq(null), any(Pageable.class));
     }
 
     @Test

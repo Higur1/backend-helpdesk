@@ -9,6 +9,10 @@ import io.github.higur.helpdesk.service.CustomerInviteService;
 import io.github.higur.helpdesk.service.CustomerService;
 import javax.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RestController;
@@ -43,8 +47,8 @@ public class CustomerResources {
 
     @PreAuthorize("hasRole('ADMIN') or (hasRole('TECHNICIAN') and #active)")
     @GetMapping
-    public ResponseEntity<List<CustomerResponseDTO>> findAll(@RequestParam(name = "active", defaultValue = "true") boolean active) {
-        return ResponseEntity.ok().body(customerService.findAll(active));
+    public ResponseEntity<Page<CustomerResponseDTO>> findAll(@RequestParam(name = "active", defaultValue = "true") boolean active, @RequestParam(name = "search", required = false) String search, @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
+        return ResponseEntity.ok().body(customerService.findAll(active, search, pageable));
     }
 
     @PreAuthorize("hasRole('ADMIN')")

@@ -8,6 +8,10 @@ import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianSummaryDTO;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianUpdateDTO;
 import io.github.higur.helpdesk.service.TechnicianService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RestController;
@@ -46,8 +50,8 @@ public class TechnicianResources {
     }
 
     @GetMapping
-    public ResponseEntity<List<TechnicianResponseDTO>> findAll(@RequestParam(name = "active", defaultValue = "true") boolean active) {
-        return ResponseEntity.ok().body(technicianService.findAll(active));
+    public ResponseEntity<Page<TechnicianResponseDTO>> findAll(@RequestParam(name = "active", defaultValue = "true") boolean active, @RequestParam(name = "search", required = false) String search, @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
+        return ResponseEntity.ok().body(technicianService.findAll(active, search, pageable));
     }
 
     @PostMapping

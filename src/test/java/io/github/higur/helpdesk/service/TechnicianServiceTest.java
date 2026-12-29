@@ -1,5 +1,10 @@
 package io.github.higur.helpdesk.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+
 import io.github.higur.helpdesk.domain.Technician;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianResponseDTO;
@@ -26,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -191,16 +197,16 @@ public class TechnicianServiceTest {
         TechnicianResponseDTO firstDto = new TechnicianResponseDTO(firstTechnician);
         TechnicianResponseDTO secondDto = new TechnicianResponseDTO(secondTechnician);
 
-        when(technicianRepository.findByActive(true)).thenReturn(List.of(firstTechnician, secondTechnician));
+        when(technicianRepository.findByActiveAndNameContainingIgnoreCase(eq(true), eq(""), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(firstTechnician, secondTechnician)));
         when(mapper.toDTO(firstTechnician)).thenReturn(firstDto);
         when(mapper.toDTO(secondTechnician)).thenReturn(secondDto);
 
-        List<TechnicianResponseDTO> result = technicianService.findAll(true);
+        Page<TechnicianResponseDTO> result = technicianService.findAll(true, null, PageRequest.of(0, 20));
 
-        assertEquals(2, result.size());
-        assertEquals("Higor", result.get(0).getName());
-        assertEquals("Maria", result.get(1).getName());
-        verify(technicianRepository).findByActive(true);
+        assertEquals(2, result.getContent().size());
+        assertEquals("Higor", result.getContent().get(0).getName());
+        assertEquals("Maria", result.getContent().get(1).getName());
+        verify(technicianRepository).findByActiveAndNameContainingIgnoreCase(eq(true), eq(""), any(Pageable.class));
     }
 
     @Test

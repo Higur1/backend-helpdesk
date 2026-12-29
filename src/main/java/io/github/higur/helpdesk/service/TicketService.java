@@ -17,6 +17,8 @@ import io.github.higur.helpdesk.service.exceptions.DataIntegrityViolationExcepti
 import io.github.higur.helpdesk.security.service.AuthenticatedPersonService;
 import io.github.higur.helpdesk.service.exceptions.ObjectNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -50,12 +52,13 @@ public class TicketService {
         return mapper.toDto(ticket);
     }
 
-    public List<TicketResponseDTO> findAll() {
+    public Page<TicketResponseDTO> findAll(String search, Pageable pageable) {
         Person current = authenticatedPersonService.current();
-        List<Ticket> tickets = isCustomerOnly(current)
-                ? ticketRepository.findByCustomerId(current.getId())
-                : ticketRepository.findAll();
-        return tickets.stream().map(mapper::toDto).collect(Collectors.toList());
+        String title = search == null ? "" : search;
+        Page<Ticket> tickets = isCustomerOnly(current)
+                ? ticketRepository.findByCustomerIdAndTitleContainingIgnoreCase(current.getId(), title, pageable)
+                : ticketRepository.findByTitleContainingIgnoreCase(title, pageable);
+        return tickets.map(mapper::toDto);
     }
 
     private boolean isCustomerOnly(Person person) {

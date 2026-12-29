@@ -3,8 +3,10 @@ package io.github.higur.helpdesk.repository;
 import io.github.higur.helpdesk.domain.Ticket;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface TicketRepository extends JpaRepository<Ticket, Integer> {
-    List<Ticket> findByCustomerId(Integer customerId);
+    Page<Ticket> findByCustomerIdAndTitleContainingIgnoreCase(Integer customerId, String title, Pageable pageable);
+    Page<Ticket> findByTitleContainingIgnoreCase(String title, Pageable pageable);
 }
