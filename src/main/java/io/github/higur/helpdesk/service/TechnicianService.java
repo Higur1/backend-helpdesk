@@ -101,15 +101,14 @@ public class TechnicianService {
     private List<String> collectConflicts(PersonIdentity data, Integer id) {
         return Stream.of(
                 validator.cpfExists(data, id) ? "CPF" : null,
-                validator.emailExists(data, id) ? "EMAIL" : null
+                data.getEmail() != null && validator.emailExists(data, id) ? "EMAIL" : null
         ).filter(Objects::nonNull).collect(Collectors.toList());
     }
 
     private void validateConflictsIfChanged(Technician oldTechnician, TechnicianUpdateDTO technicianUpdateDTO){
-        boolean emailChanged = !oldTechnician.getEmail().equals(technicianUpdateDTO.getEmail());
         boolean cpfChanged = !oldTechnician.getCpf().equals(technicianUpdateDTO.getCpf());
 
-        if(emailChanged || cpfChanged){
+        if(cpfChanged){
             List<String> conflicts = collectConflicts(technicianUpdateDTO, oldTechnician.getId());
             if(!conflicts.isEmpty()){
                 throw new DataIntegrityViolationException(

@@ -13,9 +13,6 @@ public class CustomerUpdateDTO implements PersonIdentity {
     @NotBlank(message = "cpf is required")
     @CPF(message = "Invalid CPF")
     protected String cpf;
-    @NotBlank(message = "email is required")
-    @Email(message = "Invalid Email")
-    protected String email;
 
 
     public CustomerUpdateDTO() {
@@ -40,11 +37,7 @@ public class CustomerUpdateDTO implements PersonIdentity {
 
     @Override
     public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
+        return null;
     }
 
 }

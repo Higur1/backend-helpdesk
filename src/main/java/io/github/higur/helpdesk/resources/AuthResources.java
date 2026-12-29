@@ -1,10 +1,13 @@
 package io.github.higur.helpdesk.resources;
 
 import io.github.higur.helpdesk.domain.dtos.authDTO.AcceptInviteDTO;
+import io.github.higur.helpdesk.domain.dtos.authDTO.ChangeEmailDTO;
+import io.github.higur.helpdesk.domain.dtos.authDTO.ConfirmEmailChangeDTO;
 import io.github.higur.helpdesk.domain.dtos.authDTO.AuthenticatedPersonDTO;
 import io.github.higur.helpdesk.domain.dtos.authDTO.ForgotPasswordDTO;
 import io.github.higur.helpdesk.domain.dtos.authDTO.ResetPasswordDTO;
 import io.github.higur.helpdesk.service.CustomerInviteService;
+import io.github.higur.helpdesk.service.EmailChangeService;
 import io.github.higur.helpdesk.service.PasswordResetService;
 import io.github.higur.helpdesk.security.service.AuthenticatedPersonService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +32,21 @@ public class AuthResources {
 
     @Autowired
     private CustomerInviteService customerInviteService;
+
+    @Autowired
+    private EmailChangeService emailChangeService;
+
+    @PostMapping(value = "/change-email")
+    public ResponseEntity<Void> changeEmail(@Valid @RequestBody ChangeEmailDTO dto) {
+        emailChangeService.requestChange(dto.getNewEmail());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping(value = "/confirm-email-change")
+    public ResponseEntity<Void> confirmEmailChange(@Valid @RequestBody ConfirmEmailChangeDTO dto) {
+        emailChangeService.confirmChange(dto.getToken());
+        return ResponseEntity.noContent().build();
+    }
 
     @PostMapping(value = "/accept-invite")
     public ResponseEntity<Void> acceptInvite(@Valid @RequestBody AcceptInviteDTO dto) {
