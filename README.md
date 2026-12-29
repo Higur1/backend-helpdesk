@@ -16,6 +16,29 @@ This is the backend. The Angular frontend lives in [front-helpdesk](https://gith
 - **Ready to run**: Docker Compose with MySQL, Redis and Mailpit, prod profile reading everything from environment variables, seed only on an empty database and a public health check.
 - **Tests**: 276 automated tests, including an integration test of the role matrix through the real security chain, running in GitHub Actions on every push and pull request.
 
+## Requirements
+
+### Functional
+
+- Account by invitation: an admin pre-registers a company email and the person completes the account from a single use link, always as CUSTOMER.
+- Login with email and password, returning a JWT, and an endpoint with the logged in person.
+- Password reset and email change by emailed single use link, with confirmation at the new address.
+- Admin creates technicians, grants ADMIN, deactivates and reactivates accounts, and corrects CPF.
+- Technician reads active customers, sees the ticket queue and attends tickets, changing status, priority and category.
+- Customer opens tickets in their own name, follows only their own, and edits title and observation while the ticket is open.
+- Ticket with title, observation, customer, technician, priority, status, category and opening and closing dates.
+- Listings paged and searchable on the server, with deactivated people visible to admins only.
+- Example data on an empty database, so the demo works without manual setup.
+
+### Non-functional
+
+- Security: passwords with BCrypt, tokens stored only as hashes, role checked on every endpoint, CORS restricted to configured origins, rate limit on login and public account flows, CPF masked in responses and no answer that reveals whether an email is registered.
+- Availability of the demo: health check for the platform, seed that never duplicates data on restart, and cache failure that degrades to the database instead of an error.
+- Configuration: everything that changes between environments comes from environment variables, with local defaults only for development.
+- Portability: the whole stack runs from one Docker Compose file, and the API reads its port from `PORT` for hosting platforms.
+- Quality: automated tests over business rules, controllers, security and the role matrix, running in CI on every change, with Dependabot watching dependencies.
+- Known trade-offs: old stack out of support, schema from Hibernate instead of migrations, and an in memory rate limit that fits a single instance.
+
 ## Technologies
 
 | Area | Technology |
