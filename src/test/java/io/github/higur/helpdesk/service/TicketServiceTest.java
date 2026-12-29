@@ -245,18 +245,23 @@ public class TicketServiceTest {
     }
 
     @Test
-    void updateReopeningTicketClearsClosedAt() {
+    void updateReopeningClosedTicketThrows() {
         Ticket ticket = createTicket(1, Status.CLOSED);
         ticket.setClosedAt(LocalDate.of(2026, 12, 20));
         TicketRequestDTO request = createRequest(Status.PROCEEDING);
         Customer customer = createCustomer(1);
         Technician technician = createTechnician(2);
+        when(ticketRepository.findById(1)).thenReturn(Optional.of(ticket));
+        when(customerRepository.findById(request.getCustomerId())).thenReturn(Optional.of(customer));
+        when(technicianRepository.findById(request.getTechnicianId())).thenReturn(Optional.of(technician));
 
-        executeSuccessfulUpdate(ticket, request, customer, technician);
+        DataIntegrityViolationException exception = assertThrows(
+                DataIntegrityViolationException.class,
+                () -> ticketService.update(1, request)
+        );
 
-        assertNull(ticket.getClosedAt());
-        verify(mapper).updateEntity(ticket, request, customer, technician);
-        verify(ticketRepository).save(ticket);
+        assertEquals("Closed ticket cannot be reopened", exception.getMessage());
+        verify(ticketRepository, never()).save(any());
     }
 
     @Test
