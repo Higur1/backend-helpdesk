@@ -41,9 +41,9 @@ public class TechnicianService {
         );
     }
 
-    public List<TechnicianResponseDTO> findAll() {
+    public List<TechnicianResponseDTO> findAll(boolean active) {
         return technicianRepository
-                .findAll()
+                .findByActive(active)
                 .stream()
                 .map(mapper::toDTO)
                 .collect(Collectors.toList());

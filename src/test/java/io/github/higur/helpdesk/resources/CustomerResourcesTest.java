@@ -90,7 +90,7 @@ public class CustomerResourcesTest {
 
     @Test
     void findAllReturnsCustomers() throws Exception {
-        when(customerService.findAll()).thenReturn(List.of(
+        when(customerService.findAll(true)).thenReturn(List.of(
                 createResponse(1, "Customer"),
                 createResponse(2, "Maria")
         ));
@@ -103,7 +103,21 @@ public class CustomerResourcesTest {
                 .andExpect(jsonPath("$[1].id").value(2))
                 .andExpect(jsonPath("$[1].name").value("Maria"));
 
-        verify(customerService).findAll();
+        verify(customerService).findAll(true);
+    }
+
+    @Test
+    void findAllWithActiveFalseReturnsDeactivated() throws Exception {
+        when(customerService.findAll(false)).thenReturn(List.of(
+                createResponse(3, "Deactivated")
+        ));
+
+        mockMvc.perform(get("/customers").param("active", "false"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(3));
+
+        verify(customerService).findAll(false);
     }
 
     @Test

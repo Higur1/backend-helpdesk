@@ -22,6 +22,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.any;
@@ -182,16 +183,26 @@ public class CustomerServiceTest {
         CustomerResponseDTO firstDto = new CustomerResponseDTO(firstCustomer);
         CustomerResponseDTO secondDto = new CustomerResponseDTO(secondCustomer);
 
-        when(customerRepository.findAll()).thenReturn(List.of(firstCustomer, secondCustomer));
+        when(customerRepository.findByActive(true)).thenReturn(List.of(firstCustomer, secondCustomer));
         when(mapper.toDTO(firstCustomer)).thenReturn(firstDto);
         when(mapper.toDTO(secondCustomer)).thenReturn(secondDto);
 
-        List<CustomerResponseDTO> result = customerService.findAll();
+        List<CustomerResponseDTO> result = customerService.findAll(true);
 
         assertEquals(2, result.size());
         assertEquals("Higor", result.get(0).getName());
         assertEquals("Maria", result.get(1).getName());
-        verify(customerRepository).findAll();
+        verify(customerRepository).findByActive(true);
+    }
+
+    @Test
+    void findAllWithActiveFalseAsksRepositoryForDeactivated(){
+        when(customerRepository.findByActive(false)).thenReturn(List.of());
+
+        List<CustomerResponseDTO> result = customerService.findAll(false);
+
+        assertTrue(result.isEmpty());
+        verify(customerRepository).findByActive(false);
     }
 
     @Test
