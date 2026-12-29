@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -50,6 +51,7 @@ public class TechnicianService {
     }
 
     public TechnicianResponseDTO save(TechnicianRequestDTO technicianRequestDTO) {
+        validateProfiles(technicianRequestDTO.getProfiles());
         List<String> conflicts = collectConflicts(technicianRequestDTO, null);
         if (!conflicts.isEmpty()) {
             throw new DataIntegrityViolationException("Already exists: " + String.join(" and ", conflicts));
@@ -63,9 +65,12 @@ public class TechnicianService {
         Technician oldTechnician = technicianRepository.findById(id)
                 .orElseThrow(() -> new ObjectNotFoundException("Object Not Found!"));
 
+        validateProfiles(technicianUpdateDTO.getProfiles());
         validateConflictsIfChanged(oldTechnician, technicianUpdateDTO);
 
-        oldTechnician.setProfiles(technicianUpdateDTO.getProfiles().stream().map(Profile::toEnum).collect(Collectors.toSet()));
+        Set<Profile> profiles = technicianUpdateDTO.getProfiles().stream().map(Profile::toEnum).collect(Collectors.toSet());
+        profiles.add(Profile.TECHNICIAN);
+        oldTechnician.setProfiles(profiles);
         mapper.updateFromDTO(oldTechnician, technicianUpdateDTO);
 
         return mapper.toDTO(technicianRepository.save(oldTechnician));
@@ -78,6 +83,12 @@ public class TechnicianService {
         }
         technician.setActive(false);
         technicianRepository.save(technician);
+    }
+
+    private void validateProfiles(Set<Integer> profiles) {
+        if (profiles.contains(Profile.CUSTOMER.getCode())) {
+            throw new DataIntegrityViolationException("Technician cannot have CUSTOMER profile");
+        }
     }
 
     private List<String> collectConflicts(PersonIdentity data, Integer id) {

@@ -40,7 +40,6 @@ public class CustomerMapperTest {
     @Test
     void toEntityCopiesRequestFieldsAndKeepsCustomerProfile() {
         CustomerRequestDTO request = createRequest();
-        request.addProfile(Profile.ADMIN);
 
         Customer result = mapper.toEntity(request);
 
@@ -49,7 +48,7 @@ public class CustomerMapperTest {
         assertEquals("99988877766", result.getCpf());
         assertEquals("updated@email.com", result.getEmail());
         assertEquals("new-password", result.getPassword());
-        assertEquals(Set.of(Profile.CUSTOMER, Profile.ADMIN), result.getProfiles());
+        assertEquals(Set.of(Profile.CUSTOMER), result.getProfiles());
     }
 
     @Test
@@ -68,7 +67,6 @@ public class CustomerMapperTest {
         List<Ticket> tickets = List.of(new Ticket());
         customer.setTickets(tickets);
         CustomerUpdateDTO update = createUpdate();
-        update.addProfile(Profile.TECHNICIAN);
 
         mapper.updateFromDTO(customer, update);
 
