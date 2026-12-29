@@ -62,6 +62,7 @@ public class CustomerInviteService {
 
     @Transactional
     @CacheEvict(value = "customers", allEntries = true)
+    @Transactional
     public void accept(AcceptInviteDTO dto) {
         CustomerInvite invite = inviteRepository.findByTokenHash(SecureToken.hash(dto.getToken()))
                 .orElseThrow(() -> new DataIntegrityViolationException("Invalid or expired invite"));

@@ -47,16 +47,19 @@ public class ResourceExceptionHandler {
             RuntimeException ex, HttpServletRequest request) {
 
         String message;
+        HttpStatus status;
 
         if (ex instanceof io.github.higur.helpdesk.service.exceptions.DataIntegrityViolationException) {
             message = ex.getMessage();
+            status = HttpStatus.BAD_REQUEST;
         } else {
-            message = "Data integrity violation";
+            message = "Already exists";
+            status = HttpStatus.CONFLICT;
         }
 
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new StandardError(
+        return ResponseEntity.status(status).body(new StandardError(
                 LocalDateTime.now(),
-                HttpStatus.BAD_REQUEST.value(),
+                status.value(),
                 "Data Violation",
                 message,
                 request.getRequestURI()
