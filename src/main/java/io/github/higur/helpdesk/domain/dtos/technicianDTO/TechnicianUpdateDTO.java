@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 
 public class TechnicianUpdateDTO implements PersonIdentity {
     @NotBlank(message = "name is required")
+    @Size(max = 100, message = "name must have at most 100 characters")
     protected String name;
 
     @NotBlank(message = "specialty is required")

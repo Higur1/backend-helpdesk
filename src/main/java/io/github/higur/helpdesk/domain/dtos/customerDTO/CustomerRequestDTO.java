@@ -11,6 +11,7 @@ import java.time.LocalDate;
 
 public class CustomerRequestDTO implements PersonIdentity {
     @NotBlank(message = "name is required")
+    @Size(max = 100, message = "name must have at most 100 characters")
     protected String name;
 
     @NotBlank(message = "department is required")
@@ -31,6 +32,7 @@ public class CustomerRequestDTO implements PersonIdentity {
     @Email(message = "Invalid Email")
     protected String email;
     @NotBlank(message = "password is required")
+    @Size(min = 8, max = 72, message = "password must have between 8 and 72 characters")
     protected String password;
 
 

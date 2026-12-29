@@ -8,6 +8,7 @@ import javax.validation.constraints.Size;
 public class CustomerUpdateDTO implements PersonIdentity {
 
     @NotBlank(message = "name is required")
+    @Size(max = 100, message = "name must have at most 100 characters")
     protected String name;
 
     @NotBlank(message = "department is required")
