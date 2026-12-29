@@ -3,6 +3,7 @@ package io.github.higur.helpdesk.service;
 import io.github.higur.helpdesk.domain.Customer;
 import io.github.higur.helpdesk.domain.Technician;
 import io.github.higur.helpdesk.domain.Ticket;
+import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketCustomerUpdateDTO;
 import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketResponseDTO;
 import io.github.higur.helpdesk.domain.Person;
@@ -67,6 +68,20 @@ public class TicketService {
         return mapper.toDto(ticketRepository.save((searchCustomerAndTechnician(ticketRequestDTO))));
     }
 
+    public TicketResponseDTO updateAsCustomer(Integer id, TicketCustomerUpdateDTO dto) {
+        Ticket ticket = ticketRepository.findById(id).orElseThrow(() -> new ObjectNotFoundException("Ticket Not Found!"));
+        Person current = authenticatedPersonService.current();
+        if (!ticket.getCustomer().getId().equals(current.getId())) {
+            throw new ObjectNotFoundException("Ticket Not Found!");
+        }
+        if (!Status.OPEN.getCode().equals(ticket.getStatus())) {
+            throw new DataIntegrityViolationException("Ticket can only be edited while open");
+        }
+        ticket.setTitle(dto.getTitle());
+        ticket.setObservation(dto.getObservation());
+        return mapper.toDto(ticketRepository.save(ticket));
+    }
+
     public TicketResponseDTO update(Integer id, TicketRequestDTO ticketRequestDTO) {
         Ticket ticketById = ticketRepository.findById(id).orElseThrow(() -> new ObjectNotFoundException("Ticket Not Found"));
         Customer customerById = customerRepository.findById(ticketRequestDTO.getCustomerId()).orElseThrow(() -> new ObjectNotFoundException("Customer not found"));
@@ -87,6 +102,10 @@ public class TicketService {
     }
 
     private Ticket statusChange(Ticket ticketById, TicketRequestDTO ticketRequestDTO){
+        if (Status.CLOSED.getCode().equals(ticketById.getStatus())
+                && !Status.CLOSED.getCode().equals(ticketRequestDTO.getStatus().getCode())) {
+            throw new DataIntegrityViolationException("Closed ticket cannot be reopened");
+        }
         if(!ticketById.getStatus().equals(ticketRequestDTO.getStatus().getCode())){
             ticketById.setClosedAt(ticketRequestDTO.getStatus() == Status.CLOSED ? LocalDate.now() : null);
         }
