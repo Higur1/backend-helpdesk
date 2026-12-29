@@ -132,4 +132,16 @@ public class DBServiceTest {
         verify(customerRepository).saveAll(any());
         verify(ticketRepository).saveAll(any());
     }
+
+    @Test
+    void dbStartSkipsSeedWhenDatabaseAlreadyHasTechnicians() {
+        when(technicianRepository.count()).thenReturn(12L);
+
+        dbService.dbStart();
+
+        verify(technicianRepository, never()).saveAll(any());
+        verify(customerRepository, never()).saveAll(any());
+        verify(ticketRepository, never()).saveAll(any());
+        verify(passwordEncoder, never()).encode(anyString());
+    }
 }
