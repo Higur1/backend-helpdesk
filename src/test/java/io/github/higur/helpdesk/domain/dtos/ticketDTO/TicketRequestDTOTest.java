@@ -74,11 +74,11 @@ public class TicketRequestDTOTest {
     }
 
     @Test
-    void nullCustomerIdIsInvalid() {
+    void nullCustomerIdIsValidBecauseCustomerTicketsUseTheLoggedInCustomer() {
         TicketRequestDTO request = createValidRequest();
         request.setCustomerId(null);
 
-        assertViolation(request, "customerId", "Customer id is a required field");
+        assertEquals(0, validator.validate(request).size());
     }
 
     @Test
@@ -94,7 +94,7 @@ public class TicketRequestDTOTest {
         Set<ConstraintViolation<TicketRequestDTO>> violations = validator.validate(new TicketRequestDTO());
 
         assertEquals(
-                Set.of("status", "title", "technicianId", "customerId", "priority"),
+                Set.of("status", "title", "technicianId", "priority"),
                 fieldsOf(violations)
         );
     }

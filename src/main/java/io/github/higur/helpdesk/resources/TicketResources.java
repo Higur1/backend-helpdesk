@@ -19,13 +19,13 @@ public class TicketResources {
     @Autowired
     private TicketService ticketService;
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICIAN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICIAN', 'CUSTOMER')")
     @GetMapping("/{id}")
     public ResponseEntity<TicketResponseDTO> find(@PathVariable Integer id) {
         return ResponseEntity.ok().body(ticketService.findById(id));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICIAN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICIAN', 'CUSTOMER')")
     @GetMapping
     public ResponseEntity<List<TicketResponseDTO>> findAll() {
         return ResponseEntity.ok().body(ticketService.findAll());

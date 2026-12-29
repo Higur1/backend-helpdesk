@@ -4,6 +4,7 @@ import io.github.higur.helpdesk.domain.Technician;
 import io.github.higur.helpdesk.domain.dtos.PersonIdentity;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianResponseDTO;
+import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianSummaryDTO;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianUpdateDTO;
 import io.github.higur.helpdesk.domain.enums.Profile;
 import io.github.higur.helpdesk.domain.mapping.TechnicianMapper;
@@ -47,6 +48,12 @@ public class TechnicianService {
                 .findByActive(active)
                 .stream()
                 .map(mapper::toDTO)
+                .collect(Collectors.toList());
+    }
+
+    public List<TechnicianSummaryDTO> findAllSummary() {
+        return technicianRepository.findByActive(true).stream()
+                .map(technician -> new TechnicianSummaryDTO(technician.getId(), technician.getName()))
                 .collect(Collectors.toList());
     }
 

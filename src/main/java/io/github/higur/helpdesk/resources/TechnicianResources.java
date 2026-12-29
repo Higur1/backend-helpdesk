@@ -2,6 +2,7 @@ package io.github.higur.helpdesk.resources;
 
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianResponseDTO;
+import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianSummaryDTO;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianUpdateDTO;
 import io.github.higur.helpdesk.service.TechnicianService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +29,12 @@ public class TechnicianResources {
 
     @Autowired
     private TechnicianService technicianService;
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICIAN', 'CUSTOMER')")
+    @GetMapping(value = "/summary")
+    public ResponseEntity<List<TechnicianSummaryDTO>> findAllSummary() {
+        return ResponseEntity.ok().body(technicianService.findAllSummary());
+    }
 
     @GetMapping(value = "/{id}")
     public ResponseEntity<TechnicianResponseDTO> findById(@PathVariable Integer id) {

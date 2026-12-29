@@ -5,12 +5,15 @@ import io.github.higur.helpdesk.domain.Technician;
 import io.github.higur.helpdesk.domain.Ticket;
 import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketResponseDTO;
+import io.github.higur.helpdesk.domain.Person;
+import io.github.higur.helpdesk.domain.enums.Profile;
 import io.github.higur.helpdesk.domain.enums.Status;
 import io.github.higur.helpdesk.domain.mapping.TicketMapper;
 import io.github.higur.helpdesk.repository.CustomerRepository;
 import io.github.higur.helpdesk.repository.TechnicianRepository;
 import io.github.higur.helpdesk.repository.TicketRepository;
 import io.github.higur.helpdesk.service.exceptions.DataIntegrityViolationException;
+import io.github.higur.helpdesk.security.service.AuthenticatedPersonService;
 import io.github.higur.helpdesk.service.exceptions.ObjectNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -34,12 +37,30 @@ public class TicketService {
     @Autowired
     private CustomerRepository customerRepository;
 
+    @Autowired
+    private AuthenticatedPersonService authenticatedPersonService;
+
     public TicketResponseDTO findById(Integer id) {
-        return mapper.toDto(ticketRepository.findById(id).orElseThrow(() -> new ObjectNotFoundException("Ticket Not Found!")));
+        Ticket ticket = ticketRepository.findById(id).orElseThrow(() -> new ObjectNotFoundException("Ticket Not Found!"));
+        Person current = authenticatedPersonService.current();
+        if (isCustomerOnly(current) && !ticket.getCustomer().getId().equals(current.getId())) {
+            throw new ObjectNotFoundException("Ticket Not Found!");
+        }
+        return mapper.toDto(ticket);
     }
 
     public List<TicketResponseDTO> findAll() {
-        return ticketRepository.findAll().stream().map(mapper::toDto).collect(Collectors.toList());
+        Person current = authenticatedPersonService.current();
+        List<Ticket> tickets = isCustomerOnly(current)
+                ? ticketRepository.findByCustomerId(current.getId())
+                : ticketRepository.findAll();
+        return tickets.stream().map(mapper::toDto).collect(Collectors.toList());
+    }
+
+    private boolean isCustomerOnly(Person person) {
+        return person.getProfiles().contains(Profile.CUSTOMER)
+                && !person.getProfiles().contains(Profile.ADMIN)
+                && !person.getProfiles().contains(Profile.TECHNICIAN);
     }
 
     public TicketResponseDTO save(TicketRequestDTO ticketRequestDTO) {
@@ -72,7 +93,12 @@ public class TicketService {
         return ticketById;
     }
     private Ticket searchCustomerAndTechnician(TicketRequestDTO ticketRequestDTO) {
-        Customer customerById = customerRepository.findById(ticketRequestDTO.getCustomerId()).orElseThrow(() -> new ObjectNotFoundException("Customer Not Found"));
+        Person current = authenticatedPersonService.current();
+        Integer customerId = isCustomerOnly(current) ? current.getId() : ticketRequestDTO.getCustomerId();
+        if (customerId == null) {
+            throw new DataIntegrityViolationException("Customer id is a required field");
+        }
+        Customer customerById = customerRepository.findById(customerId).orElseThrow(() -> new ObjectNotFoundException("Customer Not Found"));
         Technician technicianById = technicianRepository.findById(ticketRequestDTO.getTechnicianId()).orElseThrow(() -> new ObjectNotFoundException("Technician Not Found"));
         validateActive(customerById, technicianById);
 

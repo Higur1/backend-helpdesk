@@ -20,7 +20,6 @@ public class TicketRequestDTO {
     private String observation;
     @NotNull(message = "Technician id is a required field")
     private Integer technicianId;
-    @NotNull(message = "Customer id is a required field")
     private Integer customerId;
     @NotNull(message = "Priority is a required field")
     private Priority priority;
