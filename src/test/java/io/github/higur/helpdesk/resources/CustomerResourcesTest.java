@@ -137,7 +137,7 @@ public class CustomerResourcesTest {
         ArgumentCaptor<CustomerRequestDTO> captor = ArgumentCaptor.forClass(CustomerRequestDTO.class);
         verify(customerService).save(captor.capture());
         assertEquals("Customer", captor.getValue().getName());
-        assertEquals("606.884.650-48", captor.getValue().getCpf());
+        assertEquals(null, captor.getValue().getCpf());
         assertEquals("customer@email.com", captor.getValue().getEmail());
         assertEquals("raw-password", captor.getValue().getPassword());
     }
@@ -171,7 +171,7 @@ public class CustomerResourcesTest {
         ArgumentCaptor<CustomerUpdateDTO> captor = ArgumentCaptor.forClass(CustomerUpdateDTO.class);
         verify(customerService).update(eq(1), captor.capture());
         assertEquals("Customer", captor.getValue().getName());
-        assertEquals("606.884.650-48", captor.getValue().getCpf());
+        assertEquals(null, captor.getValue().getCpf());
         assertEquals(null, captor.getValue().getEmail());
     }
 
@@ -182,7 +182,7 @@ public class CustomerResourcesTest {
                         .content(invalidUpdateJson()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.errors.length()").value(2));
+                .andExpect(jsonPath("$.errors.length()").value(1));
 
         verify(customerService, never()).update(any(), any());
     }

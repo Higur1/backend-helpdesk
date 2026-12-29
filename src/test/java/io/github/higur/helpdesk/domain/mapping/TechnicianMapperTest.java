@@ -62,7 +62,7 @@ public class TechnicianMapperTest {
     }
 
     @Test
-    void updateFromDtoChangesOnlyNameAndCpf() {
+    void updateFromDtoChangesOnlyName() {
         Technician technician = createTechnician();
         technician.addProfile(Profile.ADMIN);
         List<Ticket> tickets = List.of(new Ticket());
@@ -107,7 +107,6 @@ public class TechnicianMapperTest {
     private TechnicianUpdateDTO createUpdate() {
         TechnicianUpdateDTO update = new TechnicianUpdateDTO();
         update.setName("Updated Technician");
-        update.setCpf("11122233344");
         return update;
     }
 }

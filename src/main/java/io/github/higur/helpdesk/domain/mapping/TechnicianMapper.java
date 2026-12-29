@@ -32,6 +32,5 @@ public class TechnicianMapper {
 
     public void updateFromDTO(Technician oldTechnician, TechnicianUpdateDTO technicianUpdateDTO) {
         oldTechnician.setName(technicianUpdateDTO.getName());
-        oldTechnician.setCpf(technicianUpdateDTO.getCpf());
     }
 }

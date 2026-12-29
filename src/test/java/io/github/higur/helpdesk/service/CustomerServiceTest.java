@@ -226,15 +226,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void updateChangingCpfToExistingOneThrowsDataIntegrityViolationException(){
-        CustomerUpdateDTO updateDTO = createCustomerUpdateDTO();
-        updateDTO.setCpf("99988877766");
-
-        assertUpdateConflict(updateDTO, true, false, "Already exists: CPF");
-    }
-
-    @Test
-    void updateWithoutChangingCpfSkipsConflictCheckAndSaves(){
+    void updateChangesNameAndSaves(){
         Customer oldCustomer = createCustomer(1);
         CustomerUpdateDTO updateDTO = createCustomerUpdateDTO();
         updateDTO.setName("Higor Hungria");
@@ -252,43 +244,6 @@ public class CustomerServiceTest {
         verify(mapper, never()).toEntity(any());
         verify(mapper).updateFromDTO(oldCustomer, updateDTO);
         verify(customerRepository).save(oldCustomer);
-    }
-
-    @Test
-    void updateChangingCpfToAvailableValueChecksConflictsAndSaves(){
-        Customer oldCustomer = createCustomer(1);
-        CustomerUpdateDTO updateDTO = createCustomerUpdateDTO();
-        updateDTO.setCpf("99988877766");
-                CustomerResponseDTO response = new CustomerResponseDTO(oldCustomer);
-
-        when(customerRepository.findById(1)).thenReturn(Optional.of(oldCustomer));
-        when(validation.cpfExists(updateDTO, 1)).thenReturn(false);
-        when(customerRepository.save(oldCustomer)).thenReturn(oldCustomer);
-        when(mapper.toDTO(oldCustomer)).thenReturn(response);
-
-        CustomerResponseDTO result = customerService.update(1, updateDTO);
-
-        assertEquals(1, result.getId());
-        assertEquals(Set.of(Profile.CUSTOMER), oldCustomer.getProfiles());
-        verify(validation).cpfExists(updateDTO, 1);
-        verify(mapper).updateFromDTO(oldCustomer, updateDTO);
-        verify(customerRepository).save(oldCustomer);
-    }
-
-    private void assertUpdateConflict(CustomerUpdateDTO update, boolean cpfExists, boolean emailExists, String expectedMessage){
-        Customer oldCustomer = createCustomer(1);
-
-        when(customerRepository.findById(1)).thenReturn(Optional.of(oldCustomer));
-        when(validation.cpfExists(update, 1)).thenReturn(cpfExists);
-
-        DataIntegrityViolationException exception = assertThrows(
-                DataIntegrityViolationException.class,
-                () -> customerService.update(1, update)
-        );
-
-        assertEquals(expectedMessage, exception.getMessage());
-        verify(customerRepository, never()).save(any());
-        verify(mapper, never()).updateFromDTO(any(), any());
     }
 
     private void assertSaveConflict(boolean cpfExists, boolean emailExists, String expectedMessage) {
@@ -320,7 +275,6 @@ public class CustomerServiceTest {
     private CustomerUpdateDTO createCustomerUpdateDTO() {
         CustomerUpdateDTO update = new CustomerUpdateDTO();
         update.setName("Higor");
-        update.setCpf("11122233344");
                 return update;
     }
 
@@ -343,5 +297,34 @@ public class CustomerServiceTest {
 
         assertTrue(customer.getActive());
         verify(customerRepository).save(customer);
+    }
+
+    @Test
+    void correctCpfChangesCpfAndSaves(){
+        Customer customer = createCustomer(1);
+        when(customerRepository.findById(1)).thenReturn(Optional.of(customer));
+        when(customerRepository.findByCpf("99988877766")).thenReturn(Optional.empty());
+
+        customerService.correctCpf(1, "99988877766");
+
+        assertEquals("99988877766", customer.getCpf());
+        verify(customerRepository).save(customer);
+    }
+
+    @Test
+    void correctCpfToExistingOneThrows(){
+        Customer customer = createCustomer(1);
+        Customer other = createCustomer(2);
+        other.setCpf("99988877766");
+        when(customerRepository.findById(1)).thenReturn(Optional.of(customer));
+        when(customerRepository.findByCpf("99988877766")).thenReturn(Optional.of(other));
+
+        DataIntegrityViolationException exception = assertThrows(
+                DataIntegrityViolationException.class,
+                () -> customerService.correctCpf(1, "99988877766")
+        );
+
+        assertEquals("Already exists: CPF", exception.getMessage());
+        verify(customerRepository, never()).save(any());
     }
 }

@@ -31,6 +31,5 @@ public class CustomerMapper {
 
     public void updateFromDTO(Customer oldCustomer, CustomerUpdateDTO customerUpdateDTO){
         oldCustomer.setName(customerUpdateDTO.getName());
-        oldCustomer.setCpf(customerUpdateDTO.getCpf());
     }
 }

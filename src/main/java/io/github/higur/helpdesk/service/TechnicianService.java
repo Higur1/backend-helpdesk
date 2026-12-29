@@ -73,14 +73,23 @@ public class TechnicianService {
                 .orElseThrow(() -> new ObjectNotFoundException("Object Not Found!"));
 
         validateProfiles(technicianUpdateDTO.getProfiles());
-        validateConflictsIfChanged(oldTechnician, technicianUpdateDTO);
-
         Set<Profile> profiles = technicianUpdateDTO.getProfiles().stream().map(Profile::toEnum).collect(Collectors.toSet());
         profiles.add(Profile.TECHNICIAN);
         oldTechnician.setProfiles(profiles);
         mapper.updateFromDTO(oldTechnician, technicianUpdateDTO);
 
         return mapper.toDTO(technicianRepository.save(oldTechnician));
+    }
+
+    public void correctCpf(Integer id, String cpf) {
+        Technician technician = technicianRepository.findById(id)
+                .orElseThrow(() -> new ObjectNotFoundException("Object Not Found!"));
+        if (!technician.getCpf().equals(cpf)
+                && technicianRepository.findByCpf(cpf).isPresent()) {
+            throw new DataIntegrityViolationException("Already exists: CPF");
+        }
+        technician.setCpf(cpf);
+        technicianRepository.save(technician);
     }
 
     public void reactivate(Integer id) {
@@ -107,21 +116,9 @@ public class TechnicianService {
 
     private List<String> collectConflicts(PersonIdentity data, Integer id) {
         return Stream.of(
-                validator.cpfExists(data, id) ? "CPF" : null,
+                data.getCpf() != null && validator.cpfExists(data, id) ? "CPF" : null,
                 data.getEmail() != null && validator.emailExists(data, id) ? "EMAIL" : null
         ).filter(Objects::nonNull).collect(Collectors.toList());
     }
 
-    private void validateConflictsIfChanged(Technician oldTechnician, TechnicianUpdateDTO technicianUpdateDTO){
-        boolean cpfChanged = !oldTechnician.getCpf().equals(technicianUpdateDTO.getCpf());
-
-        if(cpfChanged){
-            List<String> conflicts = collectConflicts(technicianUpdateDTO, oldTechnician.getId());
-            if(!conflicts.isEmpty()){
-                throw new DataIntegrityViolationException(
-                        "Already exists: "+ String.join(" and ", conflicts)
-                );
-            }
-        }
-    }
 }

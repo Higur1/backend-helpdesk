@@ -2,9 +2,7 @@ package io.github.higur.helpdesk.domain.dtos.technicianDTO;
 
 import io.github.higur.helpdesk.domain.dtos.PersonIdentity;
 import io.github.higur.helpdesk.domain.enums.Profile;
-import org.hibernate.validator.constraints.br.CPF;
 
-import javax.validation.constraints.Email;
 import javax.validation.constraints.NotBlank;
 import java.util.HashSet;
 import java.util.Set;
@@ -13,9 +11,6 @@ import java.util.stream.Collectors;
 public class TechnicianUpdateDTO implements PersonIdentity {
     @NotBlank(message = "name is required")
     protected String name;
-    @NotBlank(message = "cpf is required")
-    @CPF(message = "Invalid CPF")
-    protected String cpf;
 
     protected Set<Profile> profiles = new HashSet<>();
 
@@ -32,11 +27,7 @@ public class TechnicianUpdateDTO implements PersonIdentity {
 
     @Override
     public String getCpf() {
-        return cpf;
-    }
-
-    public void setCpf(String cpf) {
-        this.cpf = cpf;
+        return null;
     }
 
     @Override
