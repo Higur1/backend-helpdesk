@@ -16,7 +16,7 @@
     <description>Help Desk development</description>
     <properties>
         <java.version>11</java.version>
-        <jacoco.version>0.8.12</jacoco.version>
+        <jacoco.version>0.8.16</jacoco.version>
     </properties>
     <dependencies>
         <dependency>
