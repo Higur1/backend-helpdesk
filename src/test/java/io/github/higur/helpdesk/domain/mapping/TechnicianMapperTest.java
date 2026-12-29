@@ -62,7 +62,7 @@ public class TechnicianMapperTest {
     }
 
     @Test
-    void updateFromDtoChangesOnlyNameCpfAndEmail() {
+    void updateFromDtoChangesOnlyNameAndCpf() {
         Technician technician = createTechnician();
         technician.addProfile(Profile.ADMIN);
         List<Ticket> tickets = List.of(new Ticket());
@@ -74,7 +74,7 @@ public class TechnicianMapperTest {
 
         assertEquals("Updated Technician", technician.getName());
         assertEquals("11122233344", technician.getCpf());
-        assertEquals("updated@email.com", technician.getEmail());
+        assertEquals("technician@email.com", technician.getEmail());
         assertEquals(2, technician.getId());
         assertEquals("encoded-password", technician.getPassword());
         assertEquals(Set.of(Profile.TECHNICIAN, Profile.ADMIN), technician.getProfiles());
@@ -108,7 +108,6 @@ public class TechnicianMapperTest {
         TechnicianUpdateDTO update = new TechnicianUpdateDTO();
         update.setName("Updated Technician");
         update.setCpf("11122233344");
-        update.setEmail("updated@email.com");
         return update;
     }
 }

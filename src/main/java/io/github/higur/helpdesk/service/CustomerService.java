@@ -69,10 +69,9 @@ public class CustomerService {
     }
 
     private void validateConflictsIfChanged(Customer oldCustomer, CustomerUpdateDTO customerUpdateDTO) {
-        boolean emailChanged = !oldCustomer.getEmail().equals(customerUpdateDTO.getEmail());
         boolean cpfChanged = !oldCustomer.getCpf().equals(customerUpdateDTO.getCpf());
 
-        if (emailChanged || cpfChanged) {
+        if (cpfChanged) {
             List<String> conflicts = collectConflicts(customerUpdateDTO, oldCustomer.getId());
             if (!conflicts.isEmpty()) {
                 throw new DataIntegrityViolationException(
@@ -94,7 +93,7 @@ public class CustomerService {
     private List<String> collectConflicts(PersonIdentity data, Integer id) {
         return Stream.of(
                 validator.cpfExists(data, id) ? "CPF" : null,
-                validator.emailExists(data, id) ? "EMAIL" : null
+                data.getEmail() != null && validator.emailExists(data, id) ? "EMAIL" : null
         ).filter(Objects::nonNull).collect(Collectors.toList());
     }
 }

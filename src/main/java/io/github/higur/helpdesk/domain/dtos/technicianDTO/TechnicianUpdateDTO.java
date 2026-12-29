@@ -16,9 +16,6 @@ public class TechnicianUpdateDTO implements PersonIdentity {
     @NotBlank(message = "cpf is required")
     @CPF(message = "Invalid CPF")
     protected String cpf;
-    @NotBlank(message = "email is required")
-    @Email(message = "Invalid Email")
-    protected String email;
 
     protected Set<Profile> profiles = new HashSet<>();
 
@@ -44,11 +41,7 @@ public class TechnicianUpdateDTO implements PersonIdentity {
 
     @Override
     public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
+        return null;
     }
 
     public Set<Integer> getProfiles() {

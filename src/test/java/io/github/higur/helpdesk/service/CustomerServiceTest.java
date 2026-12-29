@@ -226,14 +226,6 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void updateChangingEmailToExistingOneThrowsDataIntegrityViolationException(){
-        CustomerUpdateDTO updateDTO = createCustomerUpdateDTO();
-        updateDTO.setEmail("maria@email.com");
-
-        assertUpdateConflict(updateDTO, false, true, "Already exists: EMAIL");
-    }
-
-    @Test
     void updateChangingCpfToExistingOneThrowsDataIntegrityViolationException(){
         CustomerUpdateDTO updateDTO = createCustomerUpdateDTO();
         updateDTO.setCpf("99988877766");
@@ -242,7 +234,7 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void updateWithoutChangingEmailOrCpfSkipsConflictCheckAndSaves(){
+    void updateWithoutChangingCpfSkipsConflictCheckAndSaves(){
         Customer oldCustomer = createCustomer(1);
         CustomerUpdateDTO updateDTO = createCustomerUpdateDTO();
         updateDTO.setName("Higor Hungria");
@@ -263,16 +255,14 @@ public class CustomerServiceTest {
     }
 
     @Test
-    void updateChangingEmailAndCpfToAvailableValuesChecksConflictsAndSaves(){
+    void updateChangingCpfToAvailableValueChecksConflictsAndSaves(){
         Customer oldCustomer = createCustomer(1);
         CustomerUpdateDTO updateDTO = createCustomerUpdateDTO();
         updateDTO.setCpf("99988877766");
-        updateDTO.setEmail("maria@email.com");
-        CustomerResponseDTO response = new CustomerResponseDTO(oldCustomer);
+                CustomerResponseDTO response = new CustomerResponseDTO(oldCustomer);
 
         when(customerRepository.findById(1)).thenReturn(Optional.of(oldCustomer));
         when(validation.cpfExists(updateDTO, 1)).thenReturn(false);
-        when(validation.emailExists(updateDTO, 1)).thenReturn(false);
         when(customerRepository.save(oldCustomer)).thenReturn(oldCustomer);
         when(mapper.toDTO(oldCustomer)).thenReturn(response);
 
@@ -281,7 +271,6 @@ public class CustomerServiceTest {
         assertEquals(1, result.getId());
         assertEquals(Set.of(Profile.CUSTOMER), oldCustomer.getProfiles());
         verify(validation).cpfExists(updateDTO, 1);
-        verify(validation).emailExists(updateDTO, 1);
         verify(mapper).updateFromDTO(oldCustomer, updateDTO);
         verify(customerRepository).save(oldCustomer);
     }
@@ -291,7 +280,6 @@ public class CustomerServiceTest {
 
         when(customerRepository.findById(1)).thenReturn(Optional.of(oldCustomer));
         when(validation.cpfExists(update, 1)).thenReturn(cpfExists);
-        when(validation.emailExists(update, 1)).thenReturn(emailExists);
 
         DataIntegrityViolationException exception = assertThrows(
                 DataIntegrityViolationException.class,
@@ -301,28 +289,6 @@ public class CustomerServiceTest {
         assertEquals(expectedMessage, exception.getMessage());
         verify(customerRepository, never()).save(any());
         verify(mapper, never()).updateFromDTO(any(), any());
-    }
-
-    @Test
-    void updateChangingOnlyEmailChecksWithSameIdAndKeepsOnlyCustomerProfile(){
-        Customer oldCustomer = createCustomer(1);
-        CustomerUpdateDTO updateDTO = createCustomerUpdateDTO();
-        updateDTO.setEmail("higor.hungria@email.com");
-        CustomerResponseDTO response = new CustomerResponseDTO(oldCustomer);
-
-        when(customerRepository.findById(1)).thenReturn(Optional.of(oldCustomer));
-        when(validation.cpfExists(updateDTO, 1)).thenReturn(false);
-        when(validation.emailExists(updateDTO, 1)).thenReturn(false);
-        when(customerRepository.save(oldCustomer)).thenReturn(oldCustomer);
-        when(mapper.toDTO(oldCustomer)).thenReturn(response);
-
-        CustomerResponseDTO result = customerService.update(1, updateDTO);
-
-        assertEquals(1, result.getId());
-        assertEquals(Set.of(Profile.CUSTOMER), oldCustomer.getProfiles());
-        verify(validation).cpfExists(updateDTO, 1);
-        verify(validation).emailExists(updateDTO, 1);
-        verify(customerRepository).save(oldCustomer);
     }
 
     private void assertSaveConflict(boolean cpfExists, boolean emailExists, String expectedMessage) {
@@ -355,8 +321,7 @@ public class CustomerServiceTest {
         CustomerUpdateDTO update = new CustomerUpdateDTO();
         update.setName("Higor");
         update.setCpf("11122233344");
-        update.setEmail("higor@email.com");
-        return update;
+                return update;
     }
 
     private Customer createCustomer(Integer id) {
