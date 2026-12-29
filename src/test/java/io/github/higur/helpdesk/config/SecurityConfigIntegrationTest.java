@@ -116,7 +116,7 @@ public class SecurityConfigIntegrationTest {
     }
 
     @Test
-    void corsPreflightAllowsConfiguredMethods() throws Exception {
+    void corsPreflightAllowsConfiguredOriginAndMethods() throws Exception {
         // TestRestTemplate drops Origin and Access-Control-Request-Method,
         // so the preflight goes through the JDK HttpClient instead.
         HttpRequest request = HttpRequest.newBuilder()
@@ -130,7 +130,7 @@ public class SecurityConfigIntegrationTest {
                 .send(request, HttpResponse.BodyHandlers.ofString());
 
         assertEquals(HttpStatus.OK.value(), response.statusCode());
-        assertEquals("*", response.headers()
+        assertEquals("http://localhost:4200", response.headers()
                 .firstValue(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN).orElse(null));
         String allowedMethods = response.headers()
                 .firstValue(HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS).orElse(null);
