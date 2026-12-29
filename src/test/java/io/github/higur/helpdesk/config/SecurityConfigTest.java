@@ -19,7 +19,9 @@ public class SecurityConfigTest {
         ReflectionTestUtils.setField(securityConfig, "allowedOrigins", List.of("http://localhost:4200"));
 
         CorsConfigurationSource source = securityConfig.corsConfigurationSource();
-        CorsConfiguration configuration = source.getCorsConfiguration(new MockHttpServletRequest());
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setServletPath("/customers");
+        CorsConfiguration configuration = source.getCorsConfiguration(request);
 
         assertEquals(List.of("http://localhost:4200"), configuration.getAllowedOrigins());
         assertFalse(configuration.getAllowedOrigins().contains("*"));
