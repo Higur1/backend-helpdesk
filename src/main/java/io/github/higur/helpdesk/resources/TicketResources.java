@@ -1,5 +1,6 @@
 package io.github.higur.helpdesk.resources;
 
+import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketCustomerUpdateDTO;
 import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketResponseDTO;
 import io.github.higur.helpdesk.service.TicketService;
@@ -40,6 +41,12 @@ public class TicketResources {
                         .fromCurrentRequest()
                         .path("/{id}")
                         .buildAndExpand(save.getId()).toUri()).body(save);
+    }
+
+    @PreAuthorize("hasRole('CUSTOMER')")
+    @PatchMapping("/{id}")
+    public ResponseEntity<TicketResponseDTO> updateAsCustomer(@PathVariable Integer id, @Valid @RequestBody TicketCustomerUpdateDTO dto) {
+        return ResponseEntity.ok().body(ticketService.updateAsCustomer(id, dto));
     }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICIAN')")

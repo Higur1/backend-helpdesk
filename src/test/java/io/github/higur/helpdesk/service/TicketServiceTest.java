@@ -3,6 +3,7 @@ package io.github.higur.helpdesk.service;
 import io.github.higur.helpdesk.domain.Customer;
 import io.github.higur.helpdesk.domain.Technician;
 import io.github.higur.helpdesk.domain.Ticket;
+import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketCustomerUpdateDTO;
 import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketResponseDTO;
 import io.github.higur.helpdesk.domain.enums.Priority;
@@ -244,18 +245,23 @@ public class TicketServiceTest {
     }
 
     @Test
-    void updateReopeningTicketClearsClosedAt() {
+    void updateReopeningClosedTicketThrows() {
         Ticket ticket = createTicket(1, Status.CLOSED);
         ticket.setClosedAt(LocalDate.of(2026, 12, 20));
         TicketRequestDTO request = createRequest(Status.PROCEEDING);
         Customer customer = createCustomer(1);
         Technician technician = createTechnician(2);
+        when(ticketRepository.findById(1)).thenReturn(Optional.of(ticket));
+        when(customerRepository.findById(request.getCustomerId())).thenReturn(Optional.of(customer));
+        when(technicianRepository.findById(request.getTechnicianId())).thenReturn(Optional.of(technician));
 
-        executeSuccessfulUpdate(ticket, request, customer, technician);
+        DataIntegrityViolationException exception = assertThrows(
+                DataIntegrityViolationException.class,
+                () -> ticketService.update(1, request)
+        );
 
-        assertNull(ticket.getClosedAt());
-        verify(mapper).updateEntity(ticket, request, customer, technician);
-        verify(ticketRepository).save(ticket);
+        assertEquals("Closed ticket cannot be reopened", exception.getMessage());
+        verify(ticketRepository, never()).save(any());
     }
 
     @Test
@@ -444,5 +450,43 @@ public class TicketServiceTest {
 
     private Technician createTechnician(Integer id) {
         return new Technician(id, "Technician", "99988877766", "technician@email.com", "encoded-password");
+    }
+
+    @Test
+    void updateAsCustomerChangesTitleAndObservationWhileOpen() {
+        Customer customer = createCustomer(1);
+        Ticket ticket = createTicket(1, Status.OPEN);
+        TicketCustomerUpdateDTO dto = new TicketCustomerUpdateDTO();
+        dto.setTitle("New title");
+        dto.setObservation("More details");
+        TicketResponseDTO expected = createResponse(1, Status.OPEN);
+        when(ticketRepository.findById(1)).thenReturn(Optional.of(ticket));
+        when(authenticatedPersonService.current()).thenReturn(customer);
+        when(ticketRepository.save(ticket)).thenReturn(ticket);
+        when(mapper.toDto(ticket)).thenReturn(expected);
+
+        ticketService.updateAsCustomer(1, dto);
+
+        assertEquals("New title", ticket.getTitle());
+        assertEquals("More details", ticket.getObservation());
+        verify(ticketRepository).save(ticket);
+    }
+
+    @Test
+    void updateAsCustomerAfterWorkStartedThrows() {
+        Customer customer = createCustomer(1);
+        Ticket ticket = createTicket(1, Status.PROCEEDING);
+        TicketCustomerUpdateDTO dto = new TicketCustomerUpdateDTO();
+        dto.setTitle("New title");
+        when(ticketRepository.findById(1)).thenReturn(Optional.of(ticket));
+        when(authenticatedPersonService.current()).thenReturn(customer);
+
+        DataIntegrityViolationException exception = assertThrows(
+                DataIntegrityViolationException.class,
+                () -> ticketService.updateAsCustomer(1, dto)
+        );
+
+        assertEquals("Ticket can only be edited while open", exception.getMessage());
+        verify(ticketRepository, never()).save(any());
     }
 }
