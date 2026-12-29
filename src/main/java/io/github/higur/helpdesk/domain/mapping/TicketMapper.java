@@ -15,7 +15,7 @@ import java.time.LocalDate;
 public class TicketMapper {
 
     public TicketResponseDTO toDto(Ticket ticket) {
-        return new TicketResponseDTO(
+        TicketResponseDTO dto = new TicketResponseDTO(
                 ticket.getId(),
                 ticket.getCreatedAt(),
                 ticket.getClosedAt(),
@@ -28,10 +28,12 @@ public class TicketMapper {
                 ticket.getCustomer().getName(),
                 Priority.toEnum(ticket.getPriority())
         );
+        dto.setCategory(ticket.getCategory());
+        return dto;
     }
 
     public Ticket toEntity(TicketRequestDTO ticketRequestDTO, Customer customer, Technician technician) {
-        return new Ticket(
+        Ticket ticket = new Ticket(
                 LocalDate.now(),
                 ticketRequestDTO.getStatus() == Status.CLOSED ? LocalDate.now() : null,
                 ticketRequestDTO.getStatus().getCode(),
@@ -41,6 +43,8 @@ public class TicketMapper {
                 customer,
                 ticketRequestDTO.getPriority().getCode()
         );
+        ticket.setCategory(ticketRequestDTO.getCategory());
+        return ticket;
     }
 
     public Ticket updateEntity(Ticket ticket, TicketRequestDTO ticketRequestDTO, Customer customer, Technician technician) {
@@ -48,6 +52,7 @@ public class TicketMapper {
         ticket.setTitle(ticketRequestDTO.getTitle());
         ticket.setObservation(ticketRequestDTO.getObservation());
         ticket.setPriority(ticketRequestDTO.getPriority().getCode());
+        ticket.setCategory(ticketRequestDTO.getCategory());
         ticket.setCustomer(customer);
         ticket.setTechnician(technician);
 

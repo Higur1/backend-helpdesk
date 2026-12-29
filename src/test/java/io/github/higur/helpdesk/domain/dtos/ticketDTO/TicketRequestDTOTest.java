@@ -1,5 +1,6 @@
 package io.github.higur.helpdesk.domain.dtos.ticketDTO;
 
+import io.github.higur.helpdesk.domain.enums.Category;
 import io.github.higur.helpdesk.domain.enums.Priority;
 import io.github.higur.helpdesk.domain.enums.Status;
 import org.junit.jupiter.api.AfterAll;
@@ -94,7 +95,7 @@ public class TicketRequestDTOTest {
         Set<ConstraintViolation<TicketRequestDTO>> violations = validator.validate(new TicketRequestDTO());
 
         assertEquals(
-                Set.of("status", "title", "technicianId", "priority"),
+                Set.of("status", "title", "technicianId", "priority", "category"),
                 fieldsOf(violations)
         );
     }
@@ -107,6 +108,7 @@ public class TicketRequestDTOTest {
         request.setTechnicianId(2);
         request.setCustomerId(1);
         request.setPriority(Priority.MEDIUM);
+        request.setCategory(Category.SOFTWARE);
         return request;
     }
 

@@ -1,6 +1,7 @@
 package io.github.higur.helpdesk.domain.dtos.ticketDTO;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import io.github.higur.helpdesk.domain.enums.Category;
 import io.github.higur.helpdesk.domain.enums.Priority;
 import io.github.higur.helpdesk.domain.enums.Status;
 
@@ -13,6 +14,7 @@ public class TicketResponseDTO {
     @JsonFormat(pattern = "dd/MM/yyyy")
     private LocalDate closedAt;
     private Priority priority;
+    private Category category;
     private Status status;
     private String title;
     private String observation;
@@ -124,5 +126,13 @@ public class TicketResponseDTO {
 
     public void setCustomerName(String customerName) {
         this.customerName = customerName;
+    }
+
+    public Category getCategory() {
+        return category;
+    }
+
+    public void setCategory(Category category) {
+        this.category = category;
     }
 }
