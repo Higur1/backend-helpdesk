@@ -36,9 +36,9 @@ public class RoleMatrixIntegrationTest {
         String token = login("linus@mail.com", "234");
 
         assertEquals(HttpStatus.FORBIDDEN.value(), send("POST", "/customers", token,
-                "{\"name\":\"New\",\"cpf\":\"606.884.650-48\",\"email\":\"new@mail.com\",\"password\":\"12345678\"}").statusCode());
+                "{\"name\":\"New\",\"cpf\":\"606.884.650-48\",\"email\":\"new@mail.com\",\"password\":\"12345678\",\"department\":\"Finance\",\"phone\":\"11999998888\",\"workplace\":\"Building A\"}").statusCode());
         assertEquals(HttpStatus.FORBIDDEN.value(), send("PUT", "/customers/13", token,
-                "{\"name\":\"Changed\"}").statusCode());
+                "{\"name\":\"Changed\",\"department\":\"Finance\",\"phone\":\"11999998888\",\"workplace\":\"Building A\"}").statusCode());
         assertEquals(HttpStatus.FORBIDDEN.value(), send("DELETE", "/customers/13", token, null).statusCode());
         assertEquals(HttpStatus.FORBIDDEN.value(), send("PATCH", "/customers/13/reactivate", token, null).statusCode());
         assertEquals(HttpStatus.FORBIDDEN.value(), send("PATCH", "/customers/13/cpf", token,
