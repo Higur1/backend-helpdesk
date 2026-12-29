@@ -81,6 +81,13 @@ public class CustomerService {
         }
     }
 
+    public void reactivate(Integer id) {
+        Customer customer = customerRepository.findById(id)
+                .orElseThrow(() -> new ObjectNotFoundException("Object Not Found!"));
+        customer.setActive(true);
+        customerRepository.save(customer);
+    }
+
     public void delete(Integer id) {
         Customer customer = customerRepository.findById(id).orElseThrow(() -> new ObjectNotFoundException("Object Not Found!"));
         if (validator.haveATicketOpenOrProceeding(customer)) {

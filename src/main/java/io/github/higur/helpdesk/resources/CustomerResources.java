@@ -13,6 +13,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -63,6 +64,13 @@ public class CustomerResources {
     @PutMapping("/{id}")
     public ResponseEntity<CustomerResponseDTO> update(@PathVariable Integer id, @Valid @RequestBody CustomerUpdateDTO customerUpdateDTO) {
         return ResponseEntity.ok().body(customerService.update(id, customerUpdateDTO));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/{id}/reactivate")
+    public ResponseEntity<Void> reactivate(@PathVariable Integer id) {
+        customerService.reactivate(id);
+        return ResponseEntity.noContent().build();
     }
 
     @PreAuthorize("hasRole('ADMIN')")

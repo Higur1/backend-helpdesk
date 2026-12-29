@@ -332,4 +332,16 @@ public class CustomerServiceTest {
                 "higor@email.com",
                 "encoded-password");
     }
+
+    @Test
+    void reactivateSetsActiveTrueAndSaves(){
+        Customer customer = createCustomer(1);
+        customer.setActive(false);
+        when(customerRepository.findById(1)).thenReturn(Optional.of(customer));
+
+        customerService.reactivate(1);
+
+        assertTrue(customer.getActive());
+        verify(customerRepository).save(customer);
+    }
 }

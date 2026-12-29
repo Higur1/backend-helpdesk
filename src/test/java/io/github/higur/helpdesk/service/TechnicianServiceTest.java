@@ -23,6 +23,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -348,5 +349,17 @@ public class TechnicianServiceTest {
         assertEquals(Set.of(Profile.TECHNICIAN, Profile.ADMIN), oldTechnician.getProfiles());
         verify(validator).cpfExists(update, 1);
         verify(technicianRepository).save(oldTechnician);
+    }
+
+    @Test
+    void reactivateSetsActiveTrueAndSaves(){
+        Technician technician = createTechnician(1);
+        technician.setActive(false);
+        when(technicianRepository.findById(1)).thenReturn(Optional.of(technician));
+
+        technicianService.reactivate(1);
+
+        assertTrue(technician.getActive());
+        verify(technicianRepository).save(technician);
     }
 }
