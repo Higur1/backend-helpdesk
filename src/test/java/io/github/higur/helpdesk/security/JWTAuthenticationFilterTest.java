@@ -19,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -98,7 +99,7 @@ public class JWTAuthenticationFilterTest {
     }
 
     @Test
-    void successfulAuthenticationWritesBearerTokenAndCorsHeaders() throws Exception {
+    void successfulAuthenticationWritesBearerTokenWithoutCorsHeaders() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest();
         MockHttpServletResponse response = new MockHttpServletResponse();
         FilterChain chain = mock(FilterChain.class);
@@ -119,12 +120,10 @@ public class JWTAuthenticationFilterTest {
         filter.successfulAuthentication(request, response, chain, authentication);
 
         assertEquals("Bearer generated-token", response.getHeader("Authorization"));
-        assertEquals("*", response.getHeader("Access-Control-Allow-Origin"));
-        assertEquals("POST, PUT, GET, OPTIONS, DELETE",
-                response.getHeader("Access-Control-Allow-Methods"));
-        assertEquals("Authorization, Content-Type, enctype, Location",
-                response.getHeader("Access-Control-Allow-Headers"));
-        assertEquals("Authorization", response.getHeader("Access-Control-Expose-Headers"));
+        assertNull(response.getHeader("Access-Control-Allow-Origin"));
+        assertNull(response.getHeader("Access-Control-Allow-Methods"));
+        assertNull(response.getHeader("Access-Control-Allow-Headers"));
+        assertNull(response.getHeader("Access-Control-Expose-Headers"));
         verify(jwtUtils).generateToken("higor@email.com");
     }
 
