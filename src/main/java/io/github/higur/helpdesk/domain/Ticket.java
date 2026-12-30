@@ -7,6 +7,7 @@ import io.github.higur.helpdesk.domain.enums.Status;
 
 import javax.persistence.*;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Objects;
 
 @Entity
@@ -25,6 +26,11 @@ public class Ticket {
     private Integer priorityId;
     private Integer categoryId;
     private Integer statusId;
+    private LocalDateTime updatedAt;
+
+    @Version
+    private Long version;
+
     private String title;
     private String observation;
     @ManyToOne
@@ -35,6 +41,19 @@ public class Ticket {
     private Technician technician;
 
     public Ticket() {
+    }
+
+    @PreUpdate
+    public void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public Long getVersion() {
+        return version;
     }
 
     public Ticket(Integer id, LocalDate createdAt, LocalDate closedAt, Status status, String title, String observation, Technician technician, Customer customer, Priority priority) {

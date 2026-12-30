@@ -6,6 +6,7 @@ import javax.persistence.*;
 
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
@@ -34,6 +35,11 @@ public abstract class Person {
     protected LocalDate createdAt = LocalDate.now();
 
     protected Boolean active = true;
+
+    protected LocalDateTime updatedAt;
+
+    @Version
+    protected Long version;
 
     public Person() {
         super();
@@ -113,6 +119,19 @@ public abstract class Person {
     public void setProfiles(Set<Profile> profiles){
         this.profiles.clear();
         profiles.forEach(profile -> this.profiles.add(profile.getCode()));
+    }
+
+    @PreUpdate
+    public void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public Long getVersion() {
+        return version;
     }
 
     public LocalDate getCreatedAt() {
