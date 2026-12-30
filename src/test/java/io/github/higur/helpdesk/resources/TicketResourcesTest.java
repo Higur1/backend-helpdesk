@@ -95,7 +95,7 @@ public class TicketResourcesTest {
 
     @Test
     void findAllReturnsTickets() throws Exception {
-        when(ticketService.findAll(eq(null), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(
+        when(ticketService.findAll(eq(null), eq(null), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(
                 createResponse(1, "First ticket", Status.OPEN),
                 createResponse(2, "Second ticket", Status.PROCEEDING)
         )));

@@ -9,4 +9,6 @@ import org.springframework.data.domain.Pageable;
 public interface TicketRepository extends JpaRepository<Ticket, Integer> {
     Page<Ticket> findByCustomerIdAndTitleContainingIgnoreCase(Integer customerId, String title, Pageable pageable);
     Page<Ticket> findByTitleContainingIgnoreCase(String title, Pageable pageable);
+    Page<Ticket> findByCustomerIdAndStatusAndTitleContainingIgnoreCase(Integer customerId, Integer status, String title, Pageable pageable);
+    Page<Ticket> findByStatusAndTitleContainingIgnoreCase(Integer status, String title, Pageable pageable);
 }

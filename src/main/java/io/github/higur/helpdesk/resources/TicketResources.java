@@ -1,6 +1,7 @@
 package io.github.higur.helpdesk.resources;
 
 import io.github.higur.helpdesk.domain.dtos.ticketDTO.*;
+import io.github.higur.helpdesk.domain.enums.Status;
 import io.github.higur.helpdesk.service.TicketCommentService;
 import io.github.higur.helpdesk.service.TicketService;
 import javax.validation.Valid;
@@ -36,8 +37,8 @@ public class TicketResources {
 
     @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICIAN', 'CUSTOMER')")
     @GetMapping
-    public ResponseEntity<Page<TicketResponseDTO>> findAll(@RequestParam(name = "search", required = false) String search, @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
-        return ResponseEntity.ok().body(ticketService.findAll(search, pageable));
+    public ResponseEntity<Page<TicketResponseDTO>> findAll(@RequestParam(name = "search", required = false) String search, @RequestParam(name = "status", required = false) Status status, @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
+        return ResponseEntity.ok().body(ticketService.findAll(search, status, pageable));
     }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICIAN', 'CUSTOMER')")
