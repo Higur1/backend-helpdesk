@@ -5,7 +5,6 @@ import io.github.higur.helpdesk.domain.Ticket;
 import io.github.higur.helpdesk.domain.TicketComment;
 import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketCommentRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketCommentResponseDTO;
-import io.github.higur.helpdesk.domain.enums.Profile;
 import io.github.higur.helpdesk.domain.enums.Status;
 import io.github.higur.helpdesk.repository.TicketCommentRepository;
 import io.github.higur.helpdesk.repository.TicketRepository;
@@ -53,15 +52,10 @@ public class TicketCommentService {
         Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new ObjectNotFoundException("Ticket Not Found!"));
         Person current = authenticatedPersonService.current();
-        if(isCustomerOnly(current) && !ticket.getCustomer().getId().equals(current.getId())){
+        if(current.isCustomerOnly() && !ticket.getCustomer().getId().equals(current.getId())){
             throw new ObjectNotFoundException("Ticket Not Found");
         }
         return ticket;
     }
 
-    private boolean isCustomerOnly(Person person){
-        return person.getProfiles().contains(Profile.CUSTOMER)
-                && !person.getProfiles().contains(Profile.ADMIN)
-                && !person.getProfiles().contains(Profile.TECHNICIAN);
-    }
 }
