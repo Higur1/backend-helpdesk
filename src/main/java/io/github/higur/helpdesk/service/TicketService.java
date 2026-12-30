@@ -7,7 +7,6 @@ import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketCustomerUpdateDTO;
 import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketResponseDTO;
 import io.github.higur.helpdesk.domain.Person;
-import io.github.higur.helpdesk.domain.enums.Profile;
 import io.github.higur.helpdesk.domain.enums.Status;
 import io.github.higur.helpdesk.domain.mapping.TicketMapper;
 import io.github.higur.helpdesk.repository.CustomerRepository;
@@ -46,7 +45,7 @@ public class TicketService {
     public TicketResponseDTO findById(Integer id) {
         Ticket ticket = ticketRepository.findById(id).orElseThrow(() -> new ObjectNotFoundException("Ticket Not Found!"));
         Person current = authenticatedPersonService.current();
-        if (isCustomerOnly(current) && !ticket.getCustomer().getId().equals(current.getId())) {
+        if (current.isCustomerOnly() && !ticket.getCustomer().getId().equals(current.getId())) {
             throw new ObjectNotFoundException("Ticket Not Found!");
         }
         return mapper.toDto(ticket);
@@ -55,16 +54,10 @@ public class TicketService {
     public Page<TicketResponseDTO> findAll(String search, Pageable pageable) {
         Person current = authenticatedPersonService.current();
         String title = search == null ? "" : search;
-        Page<Ticket> tickets = isCustomerOnly(current)
+        Page<Ticket> tickets = current.isCustomerOnly()
                 ? ticketRepository.findByCustomerIdAndTitleContainingIgnoreCase(current.getId(), title, pageable)
                 : ticketRepository.findByTitleContainingIgnoreCase(title, pageable);
         return tickets.map(mapper::toDto);
-    }
-
-    private boolean isCustomerOnly(Person person) {
-        return person.getProfiles().contains(Profile.CUSTOMER)
-                && !person.getProfiles().contains(Profile.ADMIN)
-                && !person.getProfiles().contains(Profile.TECHNICIAN);
     }
 
     public TicketResponseDTO save(TicketRequestDTO ticketRequestDTO) {
@@ -116,7 +109,7 @@ public class TicketService {
     }
     private Ticket searchCustomerAndTechnician(TicketRequestDTO ticketRequestDTO) {
         Person current = authenticatedPersonService.current();
-        Integer customerId = isCustomerOnly(current) ? current.getId() : ticketRequestDTO.getCustomerId();
+        Integer customerId = current.isCustomerOnly() ? current.getId() : ticketRequestDTO.getCustomerId();
         if (customerId == null) {
             throw new DataIntegrityViolationException("Customer id is a required field");
         }

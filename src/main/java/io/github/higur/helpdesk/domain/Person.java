@@ -103,6 +103,12 @@ public abstract class Person {
         return profiles.stream().map(Profile::toEnum).collect(Collectors.toSet());
     }
 
+    public boolean isCustomerOnly() {
+        return getProfiles().contains(Profile.CUSTOMER)
+                && !getProfiles().contains(Profile.ADMIN)
+                && !getProfiles().contains(Profile.TECHNICIAN);
+    }
+
     public Set<Integer> getProfilesCode() {
         return profiles;
     }
