@@ -87,6 +87,10 @@ public class TechnicianRequestDTO implements PersonIdentity {
         this.profiles.add(profile);
     }
 
+    public void setProfiles(Set<Integer> profiles) {
+        this.profiles = profiles == null ? new HashSet<>() : profiles.stream().map(Profile::toEnum).collect(Collectors.toSet());
+    }
+
     public LocalDate getCreatedAt() {
         return createdAt;
     }
