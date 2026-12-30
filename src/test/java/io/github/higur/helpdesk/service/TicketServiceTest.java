@@ -12,7 +12,6 @@ import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketCustomerUpdateDTO;
 import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketResponseDTO;
 import io.github.higur.helpdesk.domain.enums.Priority;
-import io.github.higur.helpdesk.domain.Person;
 import io.github.higur.helpdesk.domain.enums.Profile;
 import io.github.higur.helpdesk.domain.enums.Status;
 import io.github.higur.helpdesk.domain.mapping.TicketMapper;
@@ -34,7 +33,6 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
