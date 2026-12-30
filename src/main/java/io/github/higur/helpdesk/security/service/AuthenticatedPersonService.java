@@ -3,7 +3,6 @@ package io.github.higur.helpdesk.security.service;
 import io.github.higur.helpdesk.domain.IdentityNormalizer;
 
 import io.github.higur.helpdesk.domain.Person;
-import io.github.higur.helpdesk.domain.enums.Profile;
 import io.github.higur.helpdesk.repository.PersonRepository;
 import io.github.higur.helpdesk.service.exceptions.ObjectNotFoundException;
 import org.springframework.security.core.Authentication;
@@ -26,7 +25,4 @@ public class AuthenticatedPersonService {
                 .orElseThrow(() -> new ObjectNotFoundException("User Not Found!"));
     }
 
-    public boolean currentHasProfile(Profile profile) {
-        return current().getProfiles().contains(profile);
-    }
 }
