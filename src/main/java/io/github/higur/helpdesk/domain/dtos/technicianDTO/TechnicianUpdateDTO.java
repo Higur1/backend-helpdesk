@@ -53,6 +53,10 @@ public class TechnicianUpdateDTO implements PersonIdentity {
         this.profiles.add(profile);
     }
 
+    public void setProfiles(Set<Integer> profiles) {
+        this.profiles = profiles == null ? new HashSet<>() : profiles.stream().map(Profile::toEnum).collect(Collectors.toSet());
+    }
+
     public String getSpecialty() {
         return specialty;
     }
