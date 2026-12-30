@@ -90,8 +90,7 @@ public class CustomerServiceTest {
         Customer savedCustomer = createCustomer(1);
         CustomerResponseDTO response = new CustomerResponseDTO(savedCustomer);
 
-        when(validation.cpfExists(request, null)).thenReturn(false);
-        when(validation.emailExists(request, null)).thenReturn(false);
+        when(validation.collectConflicts(request, null)).thenReturn(List.of());
         when(passwordEncoder.encode("raw-password")).thenReturn("encoded-password");
         when(mapper.toEntity(request)).thenReturn(customer);
         when(customerRepository.save(customer)).thenReturn(savedCustomer);
@@ -255,8 +254,10 @@ public class CustomerServiceTest {
     private void assertSaveConflict(boolean cpfExists, boolean emailExists, String expectedMessage) {
         CustomerRequestDTO requestDTO = createCustomerRequestDTO();
 
-        when(validation.cpfExists(requestDTO, null)).thenReturn(cpfExists);
-        when(validation.emailExists(requestDTO, null)).thenReturn(emailExists);
+        List<String> conflicts = new java.util.ArrayList<>();
+        if (cpfExists) conflicts.add("CPF");
+        if (emailExists) conflicts.add("EMAIL");
+        when(validation.collectConflicts(requestDTO, null)).thenReturn(conflicts);
 
         DataIntegrityViolationException exception = assertThrows(
                 DataIntegrityViolationException.class,

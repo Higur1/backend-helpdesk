@@ -87,8 +87,7 @@ public class TechnicianServiceTest {
         Technician technician = createTechnician(1);
         TechnicianResponseDTO expected = new TechnicianResponseDTO(technician);
 
-        when(validator.cpfExists(request, null)).thenReturn(false);
-        when(validator.emailExists(request, null)).thenReturn(false);
+        when(validator.collectConflicts(request, null)).thenReturn(List.of());
         when(passwordEncoder.encode("raw-password")).thenReturn("encoded-password");
         when(mapper.toEntity(request)).thenReturn(technician);
         when(technicianRepository.save(technician)).thenReturn(technician);
@@ -274,8 +273,10 @@ public class TechnicianServiceTest {
     private void assertSaveConflict(boolean cpfExists, boolean emailExists, String expectedMessage) {
         TechnicianRequestDTO request = createRequest();
 
-        when(validator.cpfExists(request, null)).thenReturn(cpfExists);
-        when(validator.emailExists(request, null)).thenReturn(emailExists);
+        List<String> conflicts = new java.util.ArrayList<>();
+        if (cpfExists) conflicts.add("CPF");
+        if (emailExists) conflicts.add("EMAIL");
+        when(validator.collectConflicts(request, null)).thenReturn(conflicts);
 
         DataIntegrityViolationException exception = assertThrows(
                 DataIntegrityViolationException.class,
