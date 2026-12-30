@@ -10,11 +10,11 @@ This is the backend. The Angular frontend lives in [front-helpdesk](https://gith
 
 - **Accounts by invitation**: an admin pre-registers a company email and the person completes their account from a single use link, always as CUSTOMER. Password reset and email change work the same way, with the token stored only as a hash.
 - **Roles that match the job**: customers see and open only their own tickets, technicians attend tickets and read active customers, and only an admin creates technicians, grants ADMIN, deactivates and reactivates accounts. The server defines the profile, never the request body.
-- **Ticket rules**: category, priority and status, customers editing title and observation only while the ticket is open, closed tickets that cannot be reopened, and deactivated people rejected as customer or technician.
+- **Ticket rules**: category, priority and status, a due date from the priority with an overdue flag, a comment timeline on every ticket, customers editing title and observation only while the ticket is open, closed tickets that cannot be reopened or commented on, and deactivated people rejected as customer or technician.
 - **Listings on the server**: pagination, sorting and search by name or title, with CPF masked in every response.
 - **Protection on account endpoints**: rate limit on login and the public account flows, CORS restricted to configured origins, and deactivated users blocked at login and on existing tokens.
-- **Ready to run**: Docker Compose with MySQL, Redis and Mailpit, prod profile reading everything from environment variables, seed only on an empty database and a public health check.
-- **Tests**: 276 automated tests, including an integration test of the role matrix through the real security chain, running in GitHub Actions on every push and pull request.
+- **Ready to run**: Docker Compose with MySQL, Redis and Mailpit, prod profile reading everything from environment variables, Flyway migrations owning the production schema, seed only on an empty database, a public health check and interactive API documentation with Swagger.
+- **Tests**: 280 automated tests, including an integration test of the role matrix through the real security chain, running in GitHub Actions on every push and pull request.
 
 ## Requirements
 
@@ -26,7 +26,7 @@ This is the backend. The Angular frontend lives in [front-helpdesk](https://gith
 - Admin creates technicians, grants ADMIN, deactivates and reactivates accounts, and corrects CPF.
 - Technician reads active customers, sees the ticket queue and attends tickets, changing status, priority and category.
 - Customer opens tickets in their own name, follows only their own, and edits title and observation while the ticket is open.
-- Ticket with title, observation, customer, technician, priority, status, category and opening and closing dates.
+- Ticket with title, observation, customer, technician, priority, status, category, opening and closing dates, a due date from the priority and a comment timeline.
 - Listings paged and searchable on the server, with deactivated people visible to admins only.
 - Example data on an empty database, so the demo works without manual setup.
 
@@ -36,8 +36,8 @@ This is the backend. The Angular frontend lives in [front-helpdesk](https://gith
 - Availability of the demo: health check for the platform, seed that never duplicates data on restart, and cache failure that degrades to the database instead of an error.
 - Configuration: everything that changes between environments comes from environment variables, with local defaults only for development.
 - Portability: the whole stack runs from one Docker Compose file, and the API reads its port from `PORT` for hosting platforms.
-- Quality: automated tests over business rules, controllers, security and the role matrix, running in CI on every change, with Dependabot watching dependencies.
-- Known trade-offs: old stack out of support, schema from Hibernate instead of migrations, and an in memory rate limit that fits a single instance.
+- Quality: automated tests over business rules, controllers, security, migrations and the role matrix, running in CI on every change, with Dependabot watching dependencies. Logs carry a request id for tracing, and people and tickets have audit timestamps with optimistic locking.
+- Known trade-offs: old stack out of support and an in memory rate limit that fits a single instance.
 
 ## Technologies
 
@@ -48,7 +48,11 @@ This is the backend. The Angular frontend lives in [front-helpdesk](https://gith
 | Security | Spring Security and JWT (jjwt 0.7.0), HS512 |
 | Persistence | Spring Data JPA and Hibernate |
 | Database | MySQL 8 in `dev` and `prod`, H2 in memory in `test` |
-| Cache | Redis, through Spring Cache |
+| Cache | Redis, through Spring Cache, on the technician summary |
+| Migrations | Flyway, production schema validated against them |
+| API docs | OpenAPI and Swagger UI, through springdoc |
+| Health | Spring Boot Actuator, health endpoint only |
+| Containers | Docker and Docker Compose |
 | Email | Spring Mail over SMTP, Mailpit locally |
 | Validation | Bean Validation, including CPF validation |
 | Build | Maven, wrapper included |
@@ -64,7 +68,7 @@ service/       Business rules, including account flows and mail
 repository/    Spring Data JPA interfaces
 domain/        Entities, DTOs, enums, mappers and validators
 security/      JWT filters, token helpers and user details
-config/        Security, cache and profile configuration
+config/        Security, cache, OpenAPI and profile configuration
 ```
 
 - **Request and response DTOs**: input is validated on the DTO and responses never expose the entity, the password or the full CPF.
@@ -83,7 +87,8 @@ Ticket
 ├── Technician    who attends it
 ├── Priority      LOW, MEDIUM or HIGH
 ├── Status        OPEN, PROCEEDING or CLOSED
-└── Category      ACCESS, HARDWARE, SOFTWARE, NETWORK or OTHER
+├── Category      ACCESS, HARDWARE, SOFTWARE, NETWORK or OTHER
+└── TicketComment timeline entries, author and text
 ```
 
 ### Roles
@@ -135,6 +140,7 @@ The same shape covers email change: the request is made logged in, the confirmat
 | POST | `/auth/change-email` | Logged in | Request an email change, confirmed at the new address |
 | POST | `/auth/confirm-email-change` | Public | Confirm the email change from the link token |
 | GET | `/actuator/health` | Public | Health check, no details exposed |
+| GET | `/swagger-ui.html` | Public | Interactive API documentation, endpoints still check roles |
 
 ### Customers
 
@@ -173,8 +179,10 @@ Technicians asking for `?active=false` get `403`. Deactivated customers are visi
 | POST | `/tickets` | ADMIN, TECHNICIAN, CUSTOMER | Open a ticket. For customers, the owner is always themselves |
 | PATCH | `/tickets/{id}` | CUSTOMER | Edit title and observation while open |
 | PUT | `/tickets/{id}` | ADMIN, TECHNICIAN | Full update by the team |
+| POST | `/tickets/{id}/comments` | ADMIN, TECHNICIAN, CUSTOMER | Comment on the ticket. Customers only on their own, closed tickets refuse |
+| GET | `/tickets/{id}/comments` | ADMIN, TECHNICIAN, CUSTOMER | Comment timeline, oldest first |
 
-Closing a ticket fills `closedAt`. A closed ticket cannot be reopened.
+Closing a ticket fills `closedAt`. A closed ticket cannot be reopened. Every ticket is born with a `dueAt` from its priority, HIGH in 1 day, MEDIUM in 3 and LOW in 7, and answers carry an `overdue` flag.
 
 Listings accept `page`, `size` and `sort`, defaulting to 20 per page sorted by id, and answer with a page object holding `content` and totals.
 
@@ -253,7 +261,7 @@ Every variable the application reads is listed in `.env.example`, with local exa
 ./mvnw test
 ```
 
-276 tests across services, validators, controllers, security filters, DTO validation, repositories and the role matrix integration test. The JaCoCo report lands in `target/site/jacoco/index.html`. Every push and pull request to `master` runs the full suite in GitHub Actions.
+280 tests across services, validators, controllers, security filters, DTO validation, repositories, the Flyway migration and the role matrix integration test. The JaCoCo report lands in `target/site/jacoco/index.html`. Every push and pull request to `master` runs the full suite in GitHub Actions.
 
 ## Example data
 
@@ -275,12 +283,12 @@ These credentials are public on purpose, so anyone can try the demo. Treat its d
 - **Email and CPF are identity, not profile fields.** They leave the common update. Email changes with confirmation at the new address, because whoever controls the email controls password recovery. CPF is corrected only by an admin.
 - **Tokens stored only as hashes.** Invite, reset and email change tokens exist in plain text only inside the email. A database leak does not hand out working links.
 - **Same answer for unknown emails.** Forgot password always returns `204`, so the endpoint cannot be used to discover registered emails.
-- **Cache that can fail.** Redis speeds listings, and if it is down the read falls back to the database with a warning instead of an error.
+- **Cache that can fail.** Redis holds the technician summary behind the select options, evicted whenever a technician changes, and if it is down the read falls back to the database with a warning instead of an error. Paged listings are not cached, since page, search and sort combinations would mostly miss.
+- **Migrations own the production schema.** Flyway creates it and Hibernate only validates, so a schema change is a reviewed file, never a side effect of starting the application.
 
 ## Known limitations
 
 - The stack is old: Spring Boot 2.3, jjwt 0.7.0 and Java 11 are out of support. Fine for a portfolio demo, not for real production data.
-- Schema comes from Hibernate `ddl-auto: update`, with no migrations yet.
 - The rate limit counter lives in memory, which fits a single instance. More instances would need the shared Redis.
 - The frontend still needs its account screens and the paged listing shape.
 
