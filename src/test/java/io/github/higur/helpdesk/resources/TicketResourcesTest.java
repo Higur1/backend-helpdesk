@@ -110,7 +110,7 @@ public class TicketResourcesTest {
                 .andExpect(jsonPath("$.content[1].title").value("Second ticket"))
                 .andExpect(jsonPath("$.content[1].status").value("PROCEEDING"));
 
-        verify(ticketService).findAll(eq(null), any(Pageable.class));
+        verify(ticketService).findAll(eq(null), eq(null), any(Pageable.class));
     }
 
     @Test
