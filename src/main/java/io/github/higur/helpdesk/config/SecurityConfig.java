@@ -5,7 +5,6 @@ import io.github.higur.helpdesk.security.JWTAuthenticationFilter;
 import io.github.higur.helpdesk.security.JWTAuthorizationFilter;
 import io.github.higur.helpdesk.security.JWTUtils;
 import io.github.higur.helpdesk.security.service.CustomUserDetailsService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -32,12 +31,15 @@ import java.util.List;
 @EnableGlobalMethodSecurity(prePostEnabled = true)
 public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
-    @Autowired
-    private Environment env;
-    @Autowired
-    private JWTUtils jwtUtils;
-    @Autowired
-    private CustomUserDetailsService customUserDetailsService;
+    private final Environment env;
+    private final JWTUtils jwtUtils;
+    private final CustomUserDetailsService customUserDetailsService;
+
+    public SecurityConfig(Environment env, JWTUtils jwtUtils, CustomUserDetailsService customUserDetailsService) {
+        this.env = env;
+        this.jwtUtils = jwtUtils;
+        this.customUserDetailsService = customUserDetailsService;
+    }
 
     @Value("${cors.allowed-origins}")
     private List<String> allowedOrigins;

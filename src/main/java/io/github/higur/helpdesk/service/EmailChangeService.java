@@ -10,7 +10,6 @@ import io.github.higur.helpdesk.security.SecureToken;
 import io.github.higur.helpdesk.security.service.AuthenticatedPersonService;
 import io.github.higur.helpdesk.service.exceptions.DataIntegrityViolationException;
 import io.github.higur.helpdesk.service.mail.EmailService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,17 +22,20 @@ public class EmailChangeService {
 
     private static final long EXPIRATION_MINUTES = 30;
 
-    @Autowired
-    private AuthenticatedPersonService authenticatedPersonService;
+    private final AuthenticatedPersonService authenticatedPersonService;
 
-    @Autowired
-    private PersonRepository personRepository;
+    private final PersonRepository personRepository;
 
-    @Autowired
-    private EmailChangeTokenRepository tokenRepository;
+    private final EmailChangeTokenRepository tokenRepository;
 
-    @Autowired
-    private EmailService emailService;
+    private final EmailService emailService;
+
+    public EmailChangeService(AuthenticatedPersonService authenticatedPersonService, PersonRepository personRepository, EmailChangeTokenRepository tokenRepository, EmailService emailService) {
+        this.authenticatedPersonService = authenticatedPersonService;
+        this.personRepository = personRepository;
+        this.tokenRepository = tokenRepository;
+        this.emailService = emailService;
+    }
 
     @Value("${app.frontend-url:http://localhost:4200}")
     private String frontendUrl;

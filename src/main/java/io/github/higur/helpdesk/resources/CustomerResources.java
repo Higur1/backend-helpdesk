@@ -8,7 +8,6 @@ import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerUpdateDTO;
 import io.github.higur.helpdesk.service.CustomerInviteService;
 import io.github.higur.helpdesk.service.CustomerService;
 import javax.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -33,11 +32,14 @@ import java.util.List;
 @RequestMapping(value = "/customers")
 public class CustomerResources {
 
-    @Autowired
-    private CustomerService customerService;
+    private final CustomerService customerService;
 
-    @Autowired
-    private CustomerInviteService customerInviteService;
+    private final CustomerInviteService customerInviteService;
+
+    public CustomerResources(CustomerService customerService, CustomerInviteService customerInviteService) {
+        this.customerService = customerService;
+        this.customerInviteService = customerInviteService;
+    }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICIAN')")
     @GetMapping("/{id}")

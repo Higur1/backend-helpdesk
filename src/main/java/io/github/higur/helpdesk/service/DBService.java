@@ -11,7 +11,6 @@ import io.github.higur.helpdesk.repository.TechnicianRepository;
 import io.github.higur.helpdesk.repository.TicketRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -23,17 +22,20 @@ import java.util.Set;
 public class DBService {
 
     private static final Logger log = LoggerFactory.getLogger(DBService.class);
-    @Autowired
-    private TechnicianRepository technicianRepository;
+    private final TechnicianRepository technicianRepository;
 
-    @Autowired
-    private CustomerRepository customerRepository;
+    private final CustomerRepository customerRepository;
 
-    @Autowired
-    private TicketRepository ticketRepository;
+    private final TicketRepository ticketRepository;
 
-    @Autowired
-    private BCryptPasswordEncoder passwordEncoder;
+    private final BCryptPasswordEncoder passwordEncoder;
+
+    public DBService(TechnicianRepository technicianRepository, CustomerRepository customerRepository, TicketRepository ticketRepository, BCryptPasswordEncoder passwordEncoder) {
+        this.technicianRepository = technicianRepository;
+        this.customerRepository = customerRepository;
+        this.ticketRepository = ticketRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
 
     public void dbStart() {
         if (technicianRepository.count() > 0) {

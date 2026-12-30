@@ -7,17 +7,19 @@ import io.github.higur.helpdesk.domain.dtos.PersonIdentity;
 import io.github.higur.helpdesk.domain.enums.Status;
 import io.github.higur.helpdesk.repository.CustomerRepository;
 import io.github.higur.helpdesk.repository.PersonRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Component
 public class CustomerValidation {
 
-    @Autowired
-    private PersonRepository personRepository;
+    private final PersonRepository personRepository;
 
-    @Autowired
-    private CustomerRepository customerRepository;
+    private final CustomerRepository customerRepository;
+
+    public CustomerValidation(PersonRepository personRepository, CustomerRepository customerRepository) {
+        this.personRepository = personRepository;
+        this.customerRepository = customerRepository;
+    }
 
     public boolean cpfExists(PersonIdentity personIdentity, Integer id) {
         return personRepository

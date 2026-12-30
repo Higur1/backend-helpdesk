@@ -9,7 +9,6 @@ import io.github.higur.helpdesk.repository.PersonRepository;
 import io.github.higur.helpdesk.service.exceptions.DataIntegrityViolationException;
 import io.github.higur.helpdesk.security.SecureToken;
 import io.github.higur.helpdesk.service.mail.EmailService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -23,17 +22,20 @@ public class PasswordResetService {
 
     private static final long EXPIRATION_MINUTES = 30;
 
-    @Autowired
-    private PersonRepository personRepository;
+    private final PersonRepository personRepository;
 
-    @Autowired
-    private PasswordResetTokenRepository tokenRepository;
+    private final PasswordResetTokenRepository tokenRepository;
 
-    @Autowired
-    private EmailService emailService;
+    private final EmailService emailService;
 
-    @Autowired
-    private BCryptPasswordEncoder passwordEncoder;
+    private final BCryptPasswordEncoder passwordEncoder;
+
+    public PasswordResetService(PersonRepository personRepository, PasswordResetTokenRepository tokenRepository, EmailService emailService, BCryptPasswordEncoder passwordEncoder) {
+        this.personRepository = personRepository;
+        this.tokenRepository = tokenRepository;
+        this.emailService = emailService;
+        this.passwordEncoder = passwordEncoder;
+    }
 
     @Value("${app.frontend-url:http://localhost:4200}")
     private String frontendUrl;

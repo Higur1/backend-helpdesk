@@ -16,7 +16,6 @@ import io.github.higur.helpdesk.repository.TicketRepository;
 import io.github.higur.helpdesk.service.exceptions.DataIntegrityViolationException;
 import io.github.higur.helpdesk.security.service.AuthenticatedPersonService;
 import io.github.higur.helpdesk.service.exceptions.ObjectNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -28,20 +27,23 @@ import java.util.stream.Collectors;
 @Service
 public class TicketService {
 
-    @Autowired
-    private TicketRepository ticketRepository;
+    private final TicketRepository ticketRepository;
 
-    @Autowired
-    private TicketMapper mapper;
+    private final TicketMapper mapper;
 
-    @Autowired
-    private TechnicianRepository technicianRepository;
+    private final TechnicianRepository technicianRepository;
 
-    @Autowired
-    private CustomerRepository customerRepository;
+    private final CustomerRepository customerRepository;
 
-    @Autowired
-    private AuthenticatedPersonService authenticatedPersonService;
+    private final AuthenticatedPersonService authenticatedPersonService;
+
+    public TicketService(TicketRepository ticketRepository, TicketMapper mapper, TechnicianRepository technicianRepository, CustomerRepository customerRepository, AuthenticatedPersonService authenticatedPersonService) {
+        this.ticketRepository = ticketRepository;
+        this.mapper = mapper;
+        this.technicianRepository = technicianRepository;
+        this.customerRepository = customerRepository;
+        this.authenticatedPersonService = authenticatedPersonService;
+    }
 
     public TicketResponseDTO findById(Integer id) {
         Ticket ticket = ticketRepository.findById(id).orElseThrow(() -> new ObjectNotFoundException("Ticket Not Found!"));

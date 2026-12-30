@@ -4,7 +4,6 @@ import io.github.higur.helpdesk.domain.dtos.ticketDTO.*;
 import io.github.higur.helpdesk.service.TicketCommentService;
 import io.github.higur.helpdesk.service.TicketService;
 import javax.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -20,11 +19,14 @@ import java.util.List;
 @RequestMapping("/tickets")
 public class TicketResources {
 
-    @Autowired
-    private TicketService ticketService;
+    private final TicketService ticketService;
 
-    @Autowired
-    private TicketCommentService ticketCommentService;
+    private final TicketCommentService ticketCommentService;
+
+    public TicketResources(TicketService ticketService, TicketCommentService ticketCommentService) {
+        this.ticketService = ticketService;
+        this.ticketCommentService = ticketCommentService;
+    }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICIAN', 'CUSTOMER')")
     @GetMapping("/{id}")

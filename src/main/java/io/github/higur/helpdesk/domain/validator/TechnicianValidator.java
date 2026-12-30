@@ -7,17 +7,19 @@ import io.github.higur.helpdesk.domain.dtos.PersonIdentity;
 import io.github.higur.helpdesk.domain.enums.Status;
 import io.github.higur.helpdesk.repository.PersonRepository;
 import io.github.higur.helpdesk.repository.TechnicianRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Component
 public class TechnicianValidator {
 
-    @Autowired
-    private PersonRepository personRepository;
+    private final PersonRepository personRepository;
 
-    @Autowired
-    private TechnicianRepository technicianRepository;
+    private final TechnicianRepository technicianRepository;
+
+    public TechnicianValidator(PersonRepository personRepository, TechnicianRepository technicianRepository) {
+        this.personRepository = personRepository;
+        this.technicianRepository = technicianRepository;
+    }
 
     public boolean cpfExists(PersonIdentity personIdentity, Integer id) {
         return personRepository
