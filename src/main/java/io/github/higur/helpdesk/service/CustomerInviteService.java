@@ -12,7 +12,6 @@ import io.github.higur.helpdesk.security.SecureToken;
 import io.github.higur.helpdesk.service.exceptions.DataIntegrityViolationException;
 import io.github.higur.helpdesk.service.mail.EmailService;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -63,7 +62,6 @@ public class CustomerInviteService {
     }
 
     @Transactional
-    @CacheEvict(value = "customers", allEntries = true)
     public void accept(AcceptInviteDTO dto) {
         CustomerInvite invite = inviteRepository.findByTokenHash(SecureToken.hash(dto.getToken()))
                 .orElseThrow(() -> new DataIntegrityViolationException("Invalid or expired invite"));

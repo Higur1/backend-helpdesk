@@ -17,6 +17,7 @@ import io.github.higur.helpdesk.service.exceptions.ObjectNotFoundException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,6 +56,7 @@ public class TechnicianService {
         return technicianRepository.findByActiveAndNameContainingIgnoreCase(active, search == null ? "" : search, pageable).map(mapper::toDTO);
     }
 
+    @Cacheable(value = "technicians", key = "'summary'")
     public List<TechnicianSummaryDTO> findAllSummary() {
         return technicianRepository.findByActive(true).stream()
                 .map(technician -> new TechnicianSummaryDTO(technician.getId(), technician.getName()))
