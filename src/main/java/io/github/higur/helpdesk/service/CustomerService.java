@@ -3,7 +3,6 @@ package io.github.higur.helpdesk.service;
 import io.github.higur.helpdesk.domain.IdentityNormalizer;
 
 import io.github.higur.helpdesk.domain.Customer;
-import io.github.higur.helpdesk.domain.dtos.PersonIdentity;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerRequestDTO;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerResponseDTO;
 import io.github.higur.helpdesk.domain.dtos.customerDTO.CustomerUpdateDTO;
@@ -20,10 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Service
 public class CustomerService {
@@ -54,7 +50,7 @@ public class CustomerService {
 
     @Transactional
     public CustomerResponseDTO save(CustomerRequestDTO customerRequestDTO) {
-        List<String> conflicts = collectConflicts(customerRequestDTO, null);
+        List<String> conflicts = validator.collectConflicts(customerRequestDTO, null);
         if (!conflicts.isEmpty()){
             throw new DataIntegrityViolationException("Already exists: "+ String.join(" and ", conflicts));
         }
@@ -101,10 +97,4 @@ public class CustomerService {
         customerRepository.save(customer);
     }
 
-    private List<String> collectConflicts(PersonIdentity data, Integer id) {
-        return Stream.of(
-                data.getCpf() != null && validator.cpfExists(data, id) ? "CPF" : null,
-                data.getEmail() != null && validator.emailExists(data, id) ? "EMAIL" : null
-        ).filter(Objects::nonNull).collect(Collectors.toList());
-    }
 }
