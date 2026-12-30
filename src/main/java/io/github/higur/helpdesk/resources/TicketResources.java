@@ -1,8 +1,7 @@
 package io.github.higur.helpdesk.resources;
 
-import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketCustomerUpdateDTO;
-import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketRequestDTO;
-import io.github.higur.helpdesk.domain.dtos.ticketDTO.TicketResponseDTO;
+import io.github.higur.helpdesk.domain.dtos.ticketDTO.*;
+import io.github.higur.helpdesk.service.TicketCommentService;
 import io.github.higur.helpdesk.service.TicketService;
 import javax.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +22,9 @@ public class TicketResources {
 
     @Autowired
     private TicketService ticketService;
+
+    @Autowired
+    private TicketCommentService ticketCommentService;
 
     @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICIAN', 'CUSTOMER')")
     @GetMapping("/{id}")
@@ -57,5 +59,22 @@ public class TicketResources {
     @PutMapping("/{id}")
     public ResponseEntity<TicketResponseDTO> update(@PathVariable Integer id, @Valid @RequestBody TicketRequestDTO ticketRequestDTO) {
         return ResponseEntity.ok().body(ticketService.update(id, ticketRequestDTO));
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICIAN', 'CUSTOMER')")
+    @PostMapping("/{id}/comments")
+    public ResponseEntity<TicketCommentResponseDTO> saveComment(@PathVariable Integer id, @Valid @RequestBody TicketCommentRequestDTO dto){
+        TicketCommentResponseDTO save = ticketCommentService.save(id, dto);
+        return ResponseEntity.created(
+                ServletUriComponentsBuilder
+                        .fromCurrentRequest()
+                        .path("/{commentId}")
+                        .buildAndExpand(save.getId()).toUri()).body(save);
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICIAN', 'CUSTOMER')")
+    @GetMapping("/{id}/comments")
+    public ResponseEntity<List<TicketCommentResponseDTO>> findComments(@PathVariable Integer id){
+        return ResponseEntity.ok().body(ticketCommentService.findByTicket(id));
     }
 }
