@@ -51,12 +51,19 @@ public class TicketService {
         return mapper.toDto(ticket);
     }
 
-    public Page<TicketResponseDTO> findAll(String search, Pageable pageable) {
+    public Page<TicketResponseDTO> findAll(String search, Status status, Pageable pageable) {
         Person current = authenticatedPersonService.current();
         String title = search == null ? "" : search;
-        Page<Ticket> tickets = current.isCustomerOnly()
-                ? ticketRepository.findByCustomerIdAndTitleContainingIgnoreCase(current.getId(), title, pageable)
-                : ticketRepository.findByTitleContainingIgnoreCase(title, pageable);
+        Page<Ticket> tickets;
+        if (status == null) {
+            tickets = current.isCustomerOnly()
+                    ? ticketRepository.findByCustomerIdAndTitleContainingIgnoreCase(current.getId(), title, pageable)
+                    : ticketRepository.findByTitleContainingIgnoreCase(title, pageable);
+        } else {
+            tickets = current.isCustomerOnly()
+                    ? ticketRepository.findByCustomerIdAndStatusAndTitleContainingIgnoreCase(current.getId(), status.getCode(), title, pageable)
+                    : ticketRepository.findByStatusAndTitleContainingIgnoreCase(status.getCode(), title, pageable);
+        }
         return tickets.map(mapper::toDto);
     }
 

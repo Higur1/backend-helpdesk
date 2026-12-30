@@ -111,7 +111,7 @@ public class TicketServiceTest {
         when(mapper.toDto(firstTicket)).thenReturn(firstDto);
         when(mapper.toDto(secondTicket)).thenReturn(secondDto);
 
-        Page<TicketResponseDTO> result = ticketService.findAll(null, PageRequest.of(0, 20));
+        Page<TicketResponseDTO> result = ticketService.findAll(null, null, PageRequest.of(0, 20));
 
         assertEquals(2, result.getContent().size());
         assertEquals(1, result.getContent().get(0).getId());
@@ -365,11 +365,40 @@ public class TicketServiceTest {
         when(ticketRepository.findByCustomerIdAndTitleContainingIgnoreCase(eq(1), eq(""), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(ticket)));
         when(mapper.toDto(ticket)).thenReturn(expected);
 
-        Page<TicketResponseDTO> result = ticketService.findAll(null, PageRequest.of(0, 20));
+        Page<TicketResponseDTO> result = ticketService.findAll(null, null, PageRequest.of(0, 20));
 
         assertEquals(1, result.getContent().size());
         verify(ticketRepository).findByCustomerIdAndTitleContainingIgnoreCase(eq(1), eq(""), any(Pageable.class));
         verify(ticketRepository, never()).findByTitleContainingIgnoreCase(anyString(), any(Pageable.class));
+    }
+
+    @Test
+    void findAllWithStatusFiltersByStatusCode() {
+        Ticket ticket = createTicket(1, Status.OPEN);
+        TicketResponseDTO expected = createResponse(1, Status.OPEN);
+        when(ticketRepository.findByStatusAndTitleContainingIgnoreCase(eq(Status.OPEN.getCode()), eq(""), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(ticket)));
+        when(mapper.toDto(ticket)).thenReturn(expected);
+
+        Page<TicketResponseDTO> result = ticketService.findAll(null, Status.OPEN, PageRequest.of(0, 20));
+
+        assertEquals(1, result.getContent().size());
+        verify(ticketRepository).findByStatusAndTitleContainingIgnoreCase(eq(Status.OPEN.getCode()), eq(""), any(Pageable.class));
+    }
+
+    @Test
+    void findAllAsCustomerWithStatusKeepsOwnTicketsOnly() {
+        Customer customer = createCustomer(1);
+        Ticket ticket = createTicket(1, Status.CLOSED);
+        TicketResponseDTO expected = createResponse(1, Status.CLOSED);
+        when(authenticatedPersonService.current()).thenReturn(customer);
+        when(ticketRepository.findByCustomerIdAndStatusAndTitleContainingIgnoreCase(eq(1), eq(Status.CLOSED.getCode()), eq(""), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(ticket)));
+        when(mapper.toDto(ticket)).thenReturn(expected);
+
+        Page<TicketResponseDTO> result = ticketService.findAll(null, Status.CLOSED, PageRequest.of(0, 20));
+
+        assertEquals(1, result.getContent().size());
+        verify(ticketRepository).findByCustomerIdAndStatusAndTitleContainingIgnoreCase(eq(1), eq(Status.CLOSED.getCode()), eq(""), any(Pageable.class));
+        verify(ticketRepository, never()).findByStatusAndTitleContainingIgnoreCase(any(), anyString(), any(Pageable.class));
     }
 
     @Test
