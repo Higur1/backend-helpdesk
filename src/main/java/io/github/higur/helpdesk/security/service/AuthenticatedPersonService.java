@@ -6,7 +6,6 @@ import io.github.higur.helpdesk.domain.Person;
 import io.github.higur.helpdesk.domain.enums.Profile;
 import io.github.higur.helpdesk.repository.PersonRepository;
 import io.github.higur.helpdesk.service.exceptions.ObjectNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -14,8 +13,11 @@ import org.springframework.stereotype.Service;
 @Service
 public class AuthenticatedPersonService {
 
-    @Autowired
-    private PersonRepository personRepository;
+    private final PersonRepository personRepository;
+
+    public AuthenticatedPersonService(PersonRepository personRepository) {
+        this.personRepository = personRepository;
+    }
 
     public Person current() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

@@ -13,7 +13,6 @@ import io.github.higur.helpdesk.domain.validator.CustomerValidation;
 import io.github.higur.helpdesk.repository.CustomerRepository;
 import io.github.higur.helpdesk.service.exceptions.DataIntegrityViolationException;
 import io.github.higur.helpdesk.service.exceptions.ObjectNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.cache.annotation.CacheEvict;
@@ -30,17 +29,20 @@ import java.util.stream.Stream;
 
 @Service
 public class CustomerService {
-    @Autowired
-    private CustomerRepository customerRepository;
+    private final CustomerRepository customerRepository;
 
-    @Autowired
-    private CustomerMapper mapper;
+    private final CustomerMapper mapper;
 
-    @Autowired
-    private CustomerValidation validator;
+    private final CustomerValidation validator;
 
-    @Autowired
-    private BCryptPasswordEncoder passwordEncoder;
+    private final BCryptPasswordEncoder passwordEncoder;
+
+    public CustomerService(CustomerRepository customerRepository, CustomerMapper mapper, CustomerValidation validator, BCryptPasswordEncoder passwordEncoder) {
+        this.customerRepository = customerRepository;
+        this.mapper = mapper;
+        this.validator = validator;
+        this.passwordEncoder = passwordEncoder;
+    }
 
     public CustomerResponseDTO find(Integer id) {
         return new CustomerResponseDTO(

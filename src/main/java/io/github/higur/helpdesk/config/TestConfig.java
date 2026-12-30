@@ -1,7 +1,6 @@
 package io.github.higur.helpdesk.config;
 
 import io.github.higur.helpdesk.service.DBService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
@@ -9,8 +8,11 @@ import javax.annotation.PostConstruct;
 @Configuration
 @Profile("test")
 public class TestConfig {
-    @Autowired
-    private DBService dbService;
+    private final DBService dbService;
+
+    public TestConfig(DBService dbService) {
+        this.dbService = dbService;
+    }
 
     @PostConstruct
     public void dbInstance() {

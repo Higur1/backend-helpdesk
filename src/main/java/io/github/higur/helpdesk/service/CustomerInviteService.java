@@ -11,7 +11,6 @@ import io.github.higur.helpdesk.repository.PersonRepository;
 import io.github.higur.helpdesk.security.SecureToken;
 import io.github.higur.helpdesk.service.exceptions.DataIntegrityViolationException;
 import io.github.higur.helpdesk.service.mail.EmailService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -26,20 +25,23 @@ public class CustomerInviteService {
 
     private static final long EXPIRATION_DAYS = 7;
 
-    @Autowired
-    private PersonRepository personRepository;
+    private final PersonRepository personRepository;
 
-    @Autowired
-    private CustomerRepository customerRepository;
+    private final CustomerRepository customerRepository;
 
-    @Autowired
-    private CustomerInviteRepository inviteRepository;
+    private final CustomerInviteRepository inviteRepository;
 
-    @Autowired
-    private EmailService emailService;
+    private final EmailService emailService;
 
-    @Autowired
-    private BCryptPasswordEncoder passwordEncoder;
+    private final BCryptPasswordEncoder passwordEncoder;
+
+    public CustomerInviteService(PersonRepository personRepository, CustomerRepository customerRepository, CustomerInviteRepository inviteRepository, EmailService emailService, BCryptPasswordEncoder passwordEncoder) {
+        this.personRepository = personRepository;
+        this.customerRepository = customerRepository;
+        this.inviteRepository = inviteRepository;
+        this.emailService = emailService;
+        this.passwordEncoder = passwordEncoder;
+    }
 
     @Value("${app.frontend-url:http://localhost:4200}")
     private String frontendUrl;

@@ -10,7 +10,6 @@ import io.github.higur.helpdesk.service.CustomerInviteService;
 import io.github.higur.helpdesk.service.EmailChangeService;
 import io.github.higur.helpdesk.service.PasswordResetService;
 import io.github.higur.helpdesk.security.service.AuthenticatedPersonService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -24,17 +23,20 @@ import javax.validation.Valid;
 @RequestMapping(value = "/auth")
 public class AuthResources {
 
-    @Autowired
-    private AuthenticatedPersonService authenticatedPersonService;
+    private final AuthenticatedPersonService authenticatedPersonService;
 
-    @Autowired
-    private PasswordResetService passwordResetService;
+    private final PasswordResetService passwordResetService;
 
-    @Autowired
-    private CustomerInviteService customerInviteService;
+    private final CustomerInviteService customerInviteService;
 
-    @Autowired
-    private EmailChangeService emailChangeService;
+    private final EmailChangeService emailChangeService;
+
+    public AuthResources(AuthenticatedPersonService authenticatedPersonService, PasswordResetService passwordResetService, CustomerInviteService customerInviteService, EmailChangeService emailChangeService) {
+        this.authenticatedPersonService = authenticatedPersonService;
+        this.passwordResetService = passwordResetService;
+        this.customerInviteService = customerInviteService;
+        this.emailChangeService = emailChangeService;
+    }
 
     @PostMapping(value = "/change-email")
     public ResponseEntity<Void> changeEmail(@Valid @RequestBody ChangeEmailDTO dto) {

@@ -7,7 +7,6 @@ import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianResponseDTO;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianSummaryDTO;
 import io.github.higur.helpdesk.domain.dtos.technicianDTO.TechnicianUpdateDTO;
 import io.github.higur.helpdesk.service.TechnicianService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -35,8 +34,11 @@ import java.util.List;
 @RequestMapping(value = "/technicians")
 public class TechnicianResources {
 
-    @Autowired
-    private TechnicianService technicianService;
+    private final TechnicianService technicianService;
+
+    public TechnicianResources(TechnicianService technicianService) {
+        this.technicianService = technicianService;
+    }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'TECHNICIAN', 'CUSTOMER')")
     @GetMapping(value = "/summary")

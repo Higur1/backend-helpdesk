@@ -15,7 +15,7 @@ public class SecurityConfigTest {
 
     @Test
     void corsOnlyAllowsConfiguredOrigins() {
-        SecurityConfig securityConfig = new SecurityConfig();
+        SecurityConfig securityConfig = new SecurityConfig(null, null, null);
         ReflectionTestUtils.setField(securityConfig, "allowedOrigins", List.of("http://localhost:4200"));
 
         CorsConfigurationSource source = securityConfig.corsConfigurationSource();

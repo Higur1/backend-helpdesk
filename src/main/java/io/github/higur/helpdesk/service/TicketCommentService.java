@@ -12,7 +12,6 @@ import io.github.higur.helpdesk.repository.TicketRepository;
 import io.github.higur.helpdesk.security.service.AuthenticatedPersonService;
 import io.github.higur.helpdesk.service.exceptions.DataIntegrityViolationException;
 import io.github.higur.helpdesk.service.exceptions.ObjectNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,14 +20,17 @@ import java.util.stream.Collectors;
 @Service
 public class TicketCommentService {
 
-    @Autowired
-    private TicketCommentRepository commentRepository;
+    private final TicketCommentRepository commentRepository;
 
-    @Autowired
-    private TicketRepository ticketRepository;
+    private final TicketRepository ticketRepository;
 
-    @Autowired
-    private AuthenticatedPersonService authenticatedPersonService;
+    private final AuthenticatedPersonService authenticatedPersonService;
+
+    public TicketCommentService(TicketCommentRepository commentRepository, TicketRepository ticketRepository, AuthenticatedPersonService authenticatedPersonService) {
+        this.commentRepository = commentRepository;
+        this.ticketRepository = ticketRepository;
+        this.authenticatedPersonService = authenticatedPersonService;
+    }
 
     public TicketCommentResponseDTO save(Integer ticketId, TicketCommentRequestDTO dto){
         Ticket ticket = findVisibleTicket(ticketId);

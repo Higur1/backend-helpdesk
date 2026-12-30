@@ -14,7 +14,6 @@ import io.github.higur.helpdesk.domain.validator.TechnicianValidator;
 import io.github.higur.helpdesk.repository.TechnicianRepository;
 import io.github.higur.helpdesk.service.exceptions.DataIntegrityViolationException;
 import io.github.higur.helpdesk.service.exceptions.ObjectNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.cache.annotation.CacheEvict;
@@ -31,17 +30,20 @@ import java.util.stream.Stream;
 
 @Service
 public class TechnicianService {
-    @Autowired
-    private TechnicianRepository technicianRepository;
+    private final TechnicianRepository technicianRepository;
 
-    @Autowired
-    private TechnicianMapper mapper;
+    private final TechnicianMapper mapper;
 
-    @Autowired
-    private TechnicianValidator validator;
+    private final TechnicianValidator validator;
 
-    @Autowired
-    private BCryptPasswordEncoder passwordEncoder;
+    private final BCryptPasswordEncoder passwordEncoder;
+
+    public TechnicianService(TechnicianRepository technicianRepository, TechnicianMapper mapper, TechnicianValidator validator, BCryptPasswordEncoder passwordEncoder) {
+        this.technicianRepository = technicianRepository;
+        this.mapper = mapper;
+        this.validator = validator;
+        this.passwordEncoder = passwordEncoder;
+    }
 
     public TechnicianResponseDTO find(Integer id) {
         return new TechnicianResponseDTO(
