@@ -28,6 +28,9 @@ public class Ticket {
     private Integer statusId;
     private LocalDateTime updatedAt;
 
+    @JsonFormat(pattern = "dd/MM/yyyy")
+    private LocalDate dueAt;
+
     @Version
     private Long version;
 
@@ -50,6 +53,18 @@ public class Ticket {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public LocalDate getDueAt() {
+        return dueAt;
+    }
+
+    public void setDueAt(LocalDate dueAt) {
+        this.dueAt = dueAt;
+    }
+
+    public boolean isOverdue() {
+        return dueAt != null && closedAt == null && LocalDate.now().isAfter(dueAt);
     }
 
     public Long getVersion() {

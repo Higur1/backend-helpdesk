@@ -67,6 +67,7 @@ public class TicketMapperTest {
         assertSame(customer, result.getCustomer());
         assertSame(technician, result.getTechnician());
         assertEquals(Priority.LOW.getCode(), result.getPriority());
+        assertEquals(LocalDate.now().plusDays(7), result.getDueAt());
     }
 
     @Test

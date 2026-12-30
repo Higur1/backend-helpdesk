@@ -22,6 +22,9 @@ public class TicketResponseDTO {
     private String technicianName;
     private Integer customerId;
     private String customerName;
+    @JsonFormat(pattern = "dd/MM/yyyy")
+    private LocalDate dueAt;
+    private boolean overdue;
 
     public TicketResponseDTO() {
     }
@@ -38,6 +41,22 @@ public class TicketResponseDTO {
         this.customerId = customerId;
         this.customerName = customerName;
         this.priority = priority;
+    }
+
+    public LocalDate getDueAt() {
+        return dueAt;
+    }
+
+    public void setDueAt(LocalDate dueAt) {
+        this.dueAt = dueAt;
+    }
+
+    public boolean isOverdue() {
+        return overdue;
+    }
+
+    public void setOverdue(boolean overdue) {
+        this.overdue = overdue;
     }
 
     public Integer getId() {

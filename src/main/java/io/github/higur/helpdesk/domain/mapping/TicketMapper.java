@@ -29,6 +29,8 @@ public class TicketMapper {
                 Priority.toEnum(ticket.getPriority())
         );
         dto.setCategory(ticket.getCategory());
+        dto.setDueAt(ticket.getDueAt());
+        dto.setOverdue(ticket.isOverdue());
         return dto;
     }
 
@@ -44,6 +46,7 @@ public class TicketMapper {
                 ticketRequestDTO.getPriority().getCode()
         );
         ticket.setCategory(ticketRequestDTO.getCategory());
+        ticket.setDueAt(LocalDate.now().plusDays(slaDays(ticketRequestDTO.getPriority())));
         return ticket;
     }
 
@@ -57,6 +60,16 @@ public class TicketMapper {
         ticket.setTechnician(technician);
 
         return ticket;
+    }
+
+    private long slaDays(Priority priority) {
+        if (priority == Priority.HIGH) {
+            return 1;
+        }
+        if (priority == Priority.MEDIUM) {
+            return 3;
+        }
+        return 7;
     }
 }
 
